@@ -23,15 +23,16 @@
 
 ## Contrato con la API
 
-Este repositorio no comparte código con el backend: comparte el **contrato**. La API publica `openapi.json` y aquí se generan los tipos:
+Este repositorio no comparte código con el backend: comparte el **contrato**. Cada release de la API adjunta su `openapi.json` y aquí se generan los tipos de una versión concreta:
 
 ```bash
-pnpm api:generate          # lee ../entre-todos-api/openapi.json
-# o desde una API levantada:
+pnpm api:sync              # último release de entre-todos-api (usa gh)
+pnpm api:sync v0.2.0       # un release concreto
+pnpm api:generate          # cambios sin publicar: lee ../entre-todos-api/openapi.json
 OPENAPI_SOURCE=http://localhost:3000/api/docs-json pnpm api:generate
 ```
 
-El resultado (`src/lib/api/schema.d.ts`) se commitea. Si la API cambia una ruta o una respuesta, regenerar hace fallar la compilación donde el front la usa mal. Ver la decisión en el [ADR 0007 de la API](https://github.com/Yerireyes/entre-todos-api/blob/main/docs/adr/0007-repositorios-separados-y-contrato-openapi.md).
+El resultado (`src/lib/api/schema.d.ts`) se commitea y su primera línea dice contra qué versión de la API trabaja el front. Si la API cambia una ruta o una respuesta, regenerar hace fallar la compilación donde el front la usa mal. Ver la decisión en el [ADR 0007 de la API](https://github.com/Yerireyes/entre-todos-api/blob/main/docs/adr/0007-repositorios-separados-y-contrato-openapi.md).
 
 ## Sesión
 
@@ -52,6 +53,10 @@ pnpm install
 pnpm dev       # http://localhost:5173  (reenvía /api a http://localhost:3000)
 pnpm test      # tests de la sesión (Vitest)
 ```
+
+## Contribuir y versiones
+
+Ramas por historia, PRs con squash y versiones automáticas con release-please: ver [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Estructura
 
