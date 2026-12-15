@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { createFakeApi, json } from '../auth/fake-api.test-helper';
 import {
+  addMember,
+  assignableRoles,
   createFamily,
+  isFamilyAdmin,
+  memberChanges,
+  readNewMemberForm,
+  updateMember,
   getFamily,
   listMyFamilies,
   readCreateFamilyForm,
@@ -139,5 +145,129 @@ describe('formulario de alta', () => {
   it('la zona elegida siempre está entre las opciones', () => {
     expect(timeZoneOptions('America/Lima')).toContain('America/Lima');
     expect(timeZoneOptions('UTC')[0]).toBe('UTC');
+  });
+});
+
+const MEMBER_ID = family.members[0]!.id;
+const MEMBERS = `/api/v1/families/${FAMILY_ID}/members`;
+
+const child = {
+  ...family.members[0]!,
+  id: '0193b0a6-7c1e-7f3a-9d2b-5e8f1a2b3c50',
+  displayName: 'Mateo',
+  role: 'child' as const,
+  capacityPercent: 40,
+  color: '#e76f51',
+  hasAccount: false,
+  isMe: false,
+};
+
+function formOf(fields: Record<string, string>) {
+  const form = new FormData();
+  for (const [key, value] of Object.entries(fields)) form.set(key, value);
+  return form;
+}
+
+describe('miembros', () => {
+  it('solo un admin de la familia gestiona miembros', () => {
+    expect(isFamilyAdmin(family)).toBe(true);
+    const asAdult = { ...family, members: [{ ...family.members[0]!, role: 'adult' as const }] };
+    expect(isFamilyAdmin(asAdult)).toBe(false);
+  });
+
+  it('da de alta un miembro sin cuenta', async () => {
+    const api = createFakeApi();
+    api.on('POST', MEMBERS, () => json(201, child));
+
+    const newMember = { displayName: 'Mateo', role: 'child' as const, targetPoints: null };
+    expect(await addMember(api.client, FAMILY_ID, newMember)).toEqual({ ok: true, member: child });
+    expect(await api.calls[0]!.json()).toEqual(newMember);
+  });
+
+  it('un cambio que deja la familia sin admin trae el código de la API', async () => {
+    const api = createFakeApi();
+    api.on('PATCH', `${MEMBERS}/${MEMBER_ID}`, () =>
+      json(409, {
+        statusCode: 409,
+        code: 'last_admin',
+        message: 'Nombra a otro admin antes de este cambio',
+      }),
+    );
+
+    expect(await updateMember(api.client, FAMILY_ID, MEMBER_ID, { role: 'adult' })).toEqual({
+      ok: false,
+      error: {
+        message: 'Nombra a otro admin antes de este cambio',
+        fieldErrors: {},
+        code: 'last_admin',
+      },
+    });
+  });
+
+  it('dar de baja envía solo active: false', async () => {
+    const api = createFakeApi();
+    api.on('PATCH', `${MEMBERS}/${child.id}`, () => json(200, { ...child, active: false }));
+
+    const result = await updateMember(api.client, FAMILY_ID, child.id, { active: false });
+    expect(result.ok && result.member.active).toBe(false);
+    expect(await api.calls[0]!.json()).toEqual({ active: false });
+  });
+
+  it('el alta sin capacidad deja que la API ponga la de su rol', () => {
+    expect(
+      readNewMemberForm(formOf({ displayName: ' Mateo ', role: 'child', capacityPercent: '' })),
+    ).toEqual({
+      displayName: 'Mateo',
+      role: 'child',
+      targetPoints: null,
+    });
+    expect(
+      readNewMemberForm(formOf({ displayName: 'Lucía', role: 'adult', capacityPercent: '80' })),
+    ).toEqual({
+      displayName: 'Lucía',
+      role: 'adult',
+      capacityPercent: 80,
+      targetPoints: null,
+    });
+  });
+
+  it('la edición envía solo lo que cambió', () => {
+    const unchanged = formOf({
+      displayName: 'Mateo',
+      role: 'child',
+      capacityPercent: '40',
+      targetPoints: '',
+      color: '#E76F51',
+    });
+    expect(memberChanges(child, unchanged)).toEqual({});
+
+    const edited = formOf({
+      displayName: 'Mateo R.',
+      role: 'child',
+      capacityPercent: '50',
+      targetPoints: '30',
+      color: '#2a9d8f',
+    });
+    expect(memberChanges(child, edited)).toEqual({
+      displayName: 'Mateo R.',
+      capacityPercent: 50,
+      targetPoints: 30,
+      color: '#2a9d8f',
+    });
+  });
+
+  it('sin campo de color no se toca el color del miembro', () => {
+    const form = formOf({
+      displayName: 'Ana',
+      role: 'admin',
+      capacityPercent: '100',
+      targetPoints: '',
+    });
+    expect(memberChanges(family.members[0]!, form)).toEqual({});
+  });
+
+  it('solo un miembro con cuenta puede ser admin', () => {
+    expect(assignableRoles({ hasAccount: true })).toEqual(['admin', 'adult', 'child']);
+    expect(assignableRoles({ hasAccount: false })).toEqual(['adult', 'child']);
   });
 });
