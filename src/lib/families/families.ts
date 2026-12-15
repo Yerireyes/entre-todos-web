@@ -11,7 +11,11 @@ export type CreateFamilyInput = Schemas['CreateFamilyBody'];
 export type PeriodType = Family['periodType'];
 export type MemberRole = FamilyMember['role'];
 
+export type CreateMemberInput = Schemas['CreateMemberBody'];
+export type UpdateMemberInput = Schemas['UpdateMemberBody'];
+
 export type CreateFamilyResult = { ok: true; family: Family } | { ok: false; error: FormFailure };
+export type MemberResult = { ok: true; member: FamilyMember } | { ok: false; error: FormFailure };
 
 type ApiClient = Client<paths>;
 
@@ -43,6 +47,83 @@ export async function createFamily(
   const { data, error, response } = await client.POST('/api/v1/families', { body: input });
   if (data) return { ok: true, family: data };
   return { ok: false, error: toFormFailure(error, response.status) };
+}
+
+/** Si el usuario administra la familia: solo entonces se ofrecen las acciones de gestión. */
+export function isFamilyAdmin(family: Family): boolean {
+  return family.members.some((member) => member.isMe && member.role === 'admin');
+}
+
+/** Da de alta un miembro sin cuenta (p. ej. un niño). Solo para admins de la familia. */
+export async function addMember(
+  client: ApiClient,
+  familyId: string,
+  input: CreateMemberInput,
+): Promise<MemberResult> {
+  const { data, error, response } = await client.POST('/api/v1/families/{familyId}/members', {
+    params: { path: { familyId } },
+    body: input,
+  });
+  if (data) return { ok: true, member: data };
+  return { ok: false, error: toFormFailure(error, response.status) };
+}
+
+/** Cambia solo lo que se envía; `active: false` da de baja al miembro sin borrar su historial. */
+export async function updateMember(
+  client: ApiClient,
+  familyId: string,
+  memberId: string,
+  changes: UpdateMemberInput,
+): Promise<MemberResult> {
+  const { data, error, response } = await client.PATCH(
+    '/api/v1/families/{familyId}/members/{memberId}',
+    { params: { path: { familyId, memberId } }, body: changes },
+  );
+  if (data) return { ok: true, member: data };
+  return { ok: false, error: toFormFailure(error, response.status) };
+}
+
+/** Lee el formulario de alta de un miembro; lo que se deja vacío lo decide la API. */
+export function readNewMemberForm(form: FormData): CreateMemberInput {
+  const capacity = String(form.get('capacityPercent') ?? '').trim();
+  return {
+    displayName: String(form.get('displayName') ?? '').trim(),
+    role: String(form.get('role') ?? 'adult') as CreateMemberInput['role'],
+    // Sin capacidad, la API pone 100 a un adulto y 40 a un niño.
+    ...(capacity === '' ? {} : { capacityPercent: Number(capacity) }),
+    targetPoints: null,
+  };
+}
+
+/**
+ * Compara el formulario de edición con el miembro y devuelve solo los campos que cambiaron
+ * (la API exige al menos uno). Un objeto vacío significa que no hay nada que guardar.
+ */
+export function memberChanges(member: FamilyMember, form: FormData): UpdateMemberInput {
+  const changes: UpdateMemberInput = {};
+  const displayName = String(form.get('displayName') ?? member.displayName).trim();
+  if (displayName !== member.displayName) changes.displayName = displayName;
+
+  const role = String(form.get('role') ?? member.role) as MemberRole;
+  if (role !== member.role) changes.role = role;
+
+  const capacity = String(form.get('capacityPercent') ?? member.capacityPercent).trim();
+  if (Number(capacity) !== member.capacityPercent) changes.capacityPercent = Number(capacity);
+
+  const target = String(form.get('targetPoints') ?? member.targetPoints ?? '').trim();
+  const targetPoints = target === '' ? null : Number(target);
+  if (targetPoints !== member.targetPoints) changes.targetPoints = targetPoints;
+
+  const color = form.get('color');
+  if (typeof color === 'string' && color.toLowerCase() !== member.color?.toLowerCase()) {
+    changes.color = color;
+  }
+  return changes;
+}
+
+/** Roles que se pueden asignar a un miembro: admin solo si tiene cuenta en la app. */
+export function assignableRoles(member: Pick<FamilyMember, 'hasAccount'>): MemberRole[] {
+  return member.hasAccount ? ['admin', 'adult', 'child'] : ['adult', 'child'];
 }
 
 /**
