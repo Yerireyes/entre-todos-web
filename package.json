@@ -1,6 +1,6 @@
 {
   "name": "entre-todos-web",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "Cliente web instalable (PWA) de Entre Todos: React + Vite + TanStack Router/Query + Tailwind.",
   "type": "module",
