@@ -1,4 +1,5 @@
 import type { Client } from 'openapi-fetch';
+import { toFormFailure, type FormFailure } from '../api/errors';
 import type { paths } from '../api/schema';
 
 type JsonBody<T> = T extends { content: { 'application/json': infer B } } ? B : never;
@@ -17,10 +18,7 @@ export interface SessionSnapshot {
 }
 
 /** Error de un formulario de auth, listo para mostrar: mensaje general y errores por campo. */
-export interface AuthFailure {
-  message: string;
-  fieldErrors: Partial<Record<string, string>>;
-}
+export type AuthFailure = FormFailure;
 
 export type AuthResult = { ok: true; user: AuthUser } | { ok: false; error: AuthFailure };
 
@@ -159,7 +157,7 @@ export function createSession(client: Client<paths>, options: SessionOptions = {
       options.channel?.postMessage('login');
       return { ok: true, user: data.user };
     }
-    return { ok: false, error: toFailure(error, response.status) };
+    return { ok: false, error: toFormFailure(error, response.status) };
   }
 
   options.channel?.addEventListener('message', ({ data }) => {
@@ -169,22 +167,4 @@ export function createSession(client: Client<paths>, options: SessionOptions = {
   });
 
   return session;
-}
-
-/** Convierte el cuerpo `ApiError` de la API en mensajes para el formulario. */
-export function toFailure(error: unknown, status: number): AuthFailure {
-  const body = (error ?? {}) as {
-    message?: unknown;
-    issues?: Array<{ path: string; message: string }>;
-  };
-  const fieldErrors: AuthFailure['fieldErrors'] = {};
-  for (const issue of body.issues ?? []) fieldErrors[issue.path] ??= issue.message;
-
-  const message =
-    typeof body.message === 'string'
-      ? body.message
-      : status >= 500
-        ? 'El servidor no responde. Inténtalo en un momento.'
-        : 'No se pudo completar. Inténtalo de nuevo.';
-  return { message, fieldErrors };
 }

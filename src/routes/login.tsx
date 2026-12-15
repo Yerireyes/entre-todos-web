@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { Link, createFileRoute, redirect, useNavigate } from '@tanstack/react-router';
 import type { FormEvent } from 'react';
-import { AuthCard, FormAlert, SubmitButton, TextField } from '../components/form';
+import { FormCard, FormAlert, SubmitButton, TextField } from '../components/form';
 import { safeRedirect } from '../lib/auth/redirect';
 import type { LoginInput } from '../lib/auth/session';
 
@@ -40,7 +40,7 @@ function LoginPage() {
   }
 
   return (
-    <AuthCard title="Entrar" subtitle="Usa el correo y la contraseña de tu cuenta.">
+    <FormCard title="Entrar" subtitle="Usa el correo y la contraseña de tu cuenta.">
       <form className="mt-6 space-y-4" onSubmit={submit} noValidate>
         {failure ? <FormAlert>{failure.message}</FormAlert> : null}
         {login.isError ? (
@@ -71,6 +71,6 @@ function LoginPage() {
           Crea una
         </Link>
       </p>
-    </AuthCard>
+    </FormCard>
   );
 }

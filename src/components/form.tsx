@@ -1,4 +1,4 @@
-import { useId, type InputHTMLAttributes, type ReactNode } from 'react';
+import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react';
 
 interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
@@ -33,6 +33,53 @@ export function TextField({ label, error, hint, className, ...input }: TextField
   );
 }
 
+interface SelectFieldProps extends SelectHTMLAttributes<HTMLSelectElement> {
+  label: string;
+  name: string;
+  options: ReadonlyArray<{ value: string; label: string }>;
+  error?: string | undefined;
+  hint?: ReactNode;
+}
+
+/** Lista desplegable con etiqueta y mensaje de error accesible, igual que `TextField`. */
+export function SelectField({
+  label,
+  options,
+  error,
+  hint,
+  className,
+  ...select
+}: SelectFieldProps) {
+  const id = useId();
+  const messageId = `${id}-message`;
+  const message = error ?? hint;
+  return (
+    <div className={className}>
+      <label htmlFor={id} className="block text-sm font-semibold">
+        {label}
+      </label>
+      <select
+        id={id}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={message ? messageId : undefined}
+        className="mt-1 w-full rounded-xl border border-ink/15 bg-cream px-3 py-2 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100 aria-invalid:border-coral"
+        {...select}
+      >
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+      {message ? (
+        <p id={messageId} className={`mt-1 text-xs ${error ? 'text-coral' : 'text-ink/60'}`}>
+          {message}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 export function FormAlert({ children }: { children: ReactNode }) {
   return (
     <p role="alert" className="rounded-xl bg-coral/10 px-3 py-2 text-sm font-semibold text-coral">
@@ -53,7 +100,8 @@ export function SubmitButton({ pending, children }: { pending: boolean; children
   );
 }
 
-export function AuthCard({
+/** Tarjeta centrada para formularios de una sola columna (login, registro, alta de familia). */
+export function FormCard({
   title,
   subtitle,
   children,
