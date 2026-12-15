@@ -16,6 +16,7 @@
     "lint": "oxlint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "test": "vitest run",
     "api:generate": "node scripts/generate-api.mjs"
   },
   "dependencies": {
@@ -39,6 +40,7 @@
     "typescript": "~6.0.3",
     "vite": "^8.4.3",
     "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2",
     "workbox-window": "^7.4.1"
   }
 }
