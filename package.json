@@ -17,7 +17,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "api:generate": "node scripts/generate-api.mjs"
+    "api:generate": "node scripts/generate-api.mjs",
+    "api:sync": "node scripts/generate-api.mjs --release"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.7",
