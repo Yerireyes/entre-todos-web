@@ -64,7 +64,8 @@ Ramas por historia, PRs con squash y versiones automáticas con release-please: 
 src/
 ├─ routes/        # una ruta por archivo (TanStack Router genera routeTree.gen.ts)
 ├─ components/
-├─ lib/api/       # cliente tipado, consultas de TanStack Query y schema.d.ts generado
+├─ lib/api/       # cliente tipado, consultas de TanStack Query, errores y schema.d.ts generado
 ├─ lib/auth/      # sesión, middleware de tokens y redirecciones seguras
+├─ lib/families/  # familias: consultas, alta, etiquetas y zonas horarias
 └─ main.tsx
 ```
