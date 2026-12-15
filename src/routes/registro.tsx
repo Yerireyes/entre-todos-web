@@ -1,0 +1,95 @@
+import { useMutation } from '@tanstack/react-query';
+import { Link, createFileRoute, redirect, useNavigate } from '@tanstack/react-router';
+import type { FormEvent } from 'react';
+import { AuthCard, FormAlert, SubmitButton, TextField } from '../components/form';
+import { safeRedirect } from '../lib/auth/redirect';
+import type { RegisterInput } from '../lib/auth/session';
+
+/** Coincide con la regla de la API; si no, la API responde el error y se muestra igual. */
+const PASSWORD_MIN_LENGTH = 8;
+
+interface RegisterSearch {
+  redirect?: string;
+}
+
+export const Route = createFileRoute('/registro')({
+  validateSearch: (search): RegisterSearch =>
+    typeof search.redirect === 'string' ? { redirect: search.redirect } : {},
+  beforeLoad: async ({ context, search }) => {
+    const { status } = await context.session.ready();
+    if (status === 'authenticated') throw redirect({ href: safeRedirect(search.redirect) });
+  },
+  component: RegisterPage,
+});
+
+function RegisterPage() {
+  const { session } = Route.useRouteContext();
+  const search = Route.useSearch();
+  const navigate = useNavigate();
+
+  const register = useMutation({
+    mutationFn: (input: RegisterInput) => session.register(input),
+    onSuccess: async (result) => {
+      if (result.ok) await navigate({ href: safeRedirect(search.redirect) });
+    },
+  });
+  const failure = register.data?.ok === false ? register.data.error : null;
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    register.mutate({
+      name: String(form.get('name')),
+      email: String(form.get('email')),
+      password: String(form.get('password')),
+    });
+  }
+
+  return (
+    <AuthCard
+      title="Crea tu cuenta"
+      subtitle="Después podrás crear tu familia o unirte a una con una invitación."
+    >
+      <form className="mt-6 space-y-4" onSubmit={submit} noValidate>
+        {failure ? <FormAlert>{failure.message}</FormAlert> : null}
+        {register.isError ? (
+          <FormAlert>No hay conexión con el servidor. Inténtalo de nuevo.</FormAlert>
+        ) : null}
+        <TextField
+          label="Tu nombre"
+          name="name"
+          autoComplete="name"
+          required
+          autoFocus
+          maxLength={80}
+          error={failure?.fieldErrors.name}
+        />
+        <TextField
+          label="Correo"
+          name="email"
+          type="email"
+          autoComplete="email"
+          required
+          error={failure?.fieldErrors.email}
+        />
+        <TextField
+          label="Contraseña"
+          name="password"
+          type="password"
+          autoComplete="new-password"
+          required
+          minLength={PASSWORD_MIN_LENGTH}
+          error={failure?.fieldErrors.password}
+          hint={`Al menos ${PASSWORD_MIN_LENGTH} caracteres.`}
+        />
+        <SubmitButton pending={register.isPending}>Crear cuenta</SubmitButton>
+      </form>
+      <p className="mt-6 text-center text-sm text-ink/75">
+        ¿Ya tienes cuenta?{' '}
+        <Link to="/login" search={search} className="font-bold text-brand-700 hover:underline">
+          Entra
+        </Link>
+      </p>
+    </AuthCard>
+  );
+}
