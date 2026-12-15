@@ -1,8 +1,11 @@
 import type { QueryClient } from '@tanstack/react-query';
-import { Link, Outlet, createRootRouteWithContext } from '@tanstack/react-router';
+import { Link, Outlet, createRootRouteWithContext, useNavigate } from '@tanstack/react-router';
+import type { Session } from '../lib/auth/session';
+import { useSession } from '../lib/auth/use-session';
 
 export interface RouterContext {
   queryClient: QueryClient;
+  session: Session;
 }
 
 export const Route = createRootRouteWithContext<RouterContext>()({
@@ -18,26 +21,53 @@ function RootLayout() {
           <img src="/icon.svg" alt="" className="size-9" />
           <span className="text-xl font-extrabold tracking-tight text-brand-900">Entre Todos</span>
         </Link>
-        <nav className="flex items-center gap-2 text-sm font-semibold">
-          <Link
-            to="/"
-            className="rounded-full px-3 py-1.5 hover:bg-brand-50"
-            activeProps={{ className: 'bg-brand-50 text-brand-700' }}
-            activeOptions={{ exact: true }}
-          >
-            Inicio
-          </Link>
-          <Link
-            to="/login"
-            className="rounded-full bg-brand-700 px-4 py-1.5 text-white hover:bg-brand-900"
-          >
-            Entrar
-          </Link>
-        </nav>
+        <AccountNav />
       </header>
       <main className="flex-1 pb-16">
         <Outlet />
       </main>
     </div>
+  );
+}
+
+const navLink = 'rounded-full px-3 py-1.5 hover:bg-brand-50';
+const navActive = { className: 'bg-brand-50 text-brand-700' };
+
+function AccountNav() {
+  const { status, user } = useSession();
+  const navigate = useNavigate();
+  const { session } = Route.useRouteContext();
+
+  async function logout() {
+    await session.logout();
+    await navigate({ to: '/' });
+  }
+
+  return (
+    <nav className="flex items-center gap-2 text-sm font-semibold">
+      {status === 'authenticated' && user ? (
+        <>
+          <Link to="/inicio" className={navLink} activeProps={navActive}>
+            {user.name}
+          </Link>
+          <button type="button" onClick={logout} className={`${navLink} text-ink/70`}>
+            Salir
+          </button>
+        </>
+      ) : (
+        <>
+          <Link to="/" className={navLink} activeProps={navActive} activeOptions={{ exact: true }}>
+            Inicio
+          </Link>
+          <Link
+            to="/login"
+            className="rounded-full bg-brand-700 px-4 py-1.5 text-white hover:bg-brand-900"
+            aria-busy={status === 'loading'}
+          >
+            Entrar
+          </Link>
+        </>
+      )}
+    </nav>
   );
 }
