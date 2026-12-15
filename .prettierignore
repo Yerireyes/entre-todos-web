@@ -1,0 +1,7 @@
+dist
+dev-dist
+coverage
+.tanstack
+pnpm-lock.yaml
+src/routeTree.gen.ts
+src/lib/api/schema.d.ts

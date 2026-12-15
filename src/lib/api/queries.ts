@@ -1,0 +1,24 @@
+import { queryOptions } from '@tanstack/react-query';
+import { api, type HealthResponse } from './client';
+
+export const healthQuery = queryOptions({
+  queryKey: ['health'],
+  queryFn: async (): Promise<HealthResponse> => {
+    const { data, error, response } = await api.GET('/api/v1/health');
+    if (data) return data;
+    // Con 503 la API devuelve el mismo cuerpo, indicando qué dependencia falla.
+    if (response.status === 503 && error) return error as unknown as HealthResponse;
+    throw new Error(`API respondió ${response.status}`);
+  },
+  refetchInterval: 30_000,
+});
+
+export const defaultCatalogQuery = queryOptions({
+  queryKey: ['catalog', 'default'],
+  queryFn: async () => {
+    const { data, response } = await api.GET('/api/v1/catalog/default');
+    if (!data) throw new Error(`API respondió ${response.status}`);
+    return data;
+  },
+  staleTime: 60 * 60 * 1000,
+});

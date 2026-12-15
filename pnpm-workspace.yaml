@@ -1,0 +1,9 @@
+# Ajustes de pnpm (no es un monorepo: solo hay un paquete).
+
+# pnpm no ejecuta scripts de instalación salvo los aprobados aquí (protección de cadena de suministro).
+allowBuilds:
+  esbuild: true
+
+# Por defecto pnpm no instala versiones publicadas hace muy poco; estas se aceptaron a propósito.
+minimumReleaseAgeExclude:
+  - vite@8.4.3
