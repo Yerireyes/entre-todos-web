@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { Link, createFileRoute, redirect, useNavigate } from '@tanstack/react-router';
 import type { FormEvent } from 'react';
-import { AuthCard, FormAlert, SubmitButton, TextField } from '../components/form';
+import { FormCard, FormAlert, SubmitButton, TextField } from '../components/form';
 import { safeRedirect } from '../lib/auth/redirect';
 import type { RegisterInput } from '../lib/auth/session';
 
@@ -46,7 +46,7 @@ function RegisterPage() {
   }
 
   return (
-    <AuthCard
+    <FormCard
       title="Crea tu cuenta"
       subtitle="Después podrás crear tu familia o unirte a una con una invitación."
     >
@@ -90,6 +90,6 @@ function RegisterPage() {
           Entra
         </Link>
       </p>
-    </AuthCard>
+    </FormCard>
   );
 }
