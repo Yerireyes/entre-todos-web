@@ -11,6 +11,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import openapiTS, { astToString, COMMENT_HEADER } from 'openapi-typescript';
 
 const API_REPO = 'Yerireyes/entre-todos-api';
 const OUTPUT = 'src/lib/api/schema.d.ts';
@@ -73,14 +74,11 @@ try {
     : JSON.parse(readFileSync(source, 'utf8'));
   const version = document?.info?.version ?? 'desconocida';
 
-  execFileSync(
-    process.execPath,
-    ['node_modules/openapi-typescript/bin/cli.js', source, '--output', OUTPUT],
-    { stdio: 'inherit' },
-  );
-
+  // Se pasa el documento ya cargado, no su ruta: openapi-typescript no resuelve rutas con
+  // espacios (p. ej. la carpeta temporal de Windows `C:\Users\Nombre Apellido\…`).
+  const types = astToString(await openapiTS(document));
   const header = `// Contrato: entre-todos-api ${version} · origen: ${origin}\n`;
-  writeFileSync(OUTPUT, header + readFileSync(OUTPUT, 'utf8'));
+  writeFileSync(OUTPUT, header + COMMENT_HEADER + types);
   console.log(`✔ ${OUTPUT} generado con el contrato ${version}`);
 } finally {
   cleanup();
