@@ -19,7 +19,7 @@
 | Rutas y datos | TanStack Router (rutas por archivo) · TanStack Query                                    |
 | API           | Cliente tipado con `openapi-fetch`; tipos generados desde el contrato OpenAPI de la API |
 | Build         | Vite 8 · PWA instalable (vite-plugin-pwa)                                               |
-| Calidad       | TypeScript 6 estricto · oxlint · Prettier · GitHub Actions                              |
+| Calidad       | TypeScript 6 estricto · Vitest · oxlint · Prettier · GitHub Actions                     |
 
 ## Contrato con la API
 
@@ -33,6 +33,16 @@ OPENAPI_SOURCE=http://localhost:3000/api/docs-json pnpm api:generate
 
 El resultado (`src/lib/api/schema.d.ts`) se commitea. Si la API cambia una ruta o una respuesta, regenerar hace fallar la compilación donde el front la usa mal. Ver la decisión en el [ADR 0007 de la API](https://github.com/Yerireyes/entre-todos-api/blob/main/docs/adr/0007-repositorios-separados-y-contrato-openapi.md).
 
+## Sesión
+
+- El **access token** vive solo en memoria (ni `localStorage` ni `sessionStorage`). Al recargar, la sesión se recupera con el refresh token, que está en una cookie `httpOnly` que JavaScript no puede leer.
+- Un middleware de `openapi-fetch` añade el token a cada petición. Lo renueva antes de que venza y, si la API responde 401, renueva y repite la petición una vez.
+- Las renovaciones simultáneas se agrupan en una sola. Un 409 (otra pestaña renovó primero) se reintenta.
+- Entrar o salir en una pestaña se refleja en las demás (`BroadcastChannel`).
+- Las rutas bajo `src/routes/_app/` exigen sesión: sin ella se va al login, que después vuelve a donde se quería ir (solo a rutas internas).
+
+Diseño del lado de la API: [ADR 0008](https://github.com/Yerireyes/entre-todos-api/blob/main/docs/adr/0008-autenticacion-con-tokens-rotativos.md).
+
 ## Puesta en marcha
 
 Requisitos: **Node 24+** y **pnpm** (`corepack enable`). Para ver datos, la API debe estar corriendo (`pnpm dev` en `entre-todos-api`).
@@ -40,6 +50,7 @@ Requisitos: **Node 24+** y **pnpm** (`corepack enable`). Para ver datos, la API 
 ```bash
 pnpm install
 pnpm dev       # http://localhost:5173  (reenvía /api a http://localhost:3000)
+pnpm test      # tests de la sesión (Vitest)
 ```
 
 ## Estructura
@@ -49,5 +60,6 @@ src/
 ├─ routes/        # una ruta por archivo (TanStack Router genera routeTree.gen.ts)
 ├─ components/
 ├─ lib/api/       # cliente tipado, consultas de TanStack Query y schema.d.ts generado
+├─ lib/auth/      # sesión, middleware de tokens y redirecciones seguras
 └─ main.tsx
 ```
