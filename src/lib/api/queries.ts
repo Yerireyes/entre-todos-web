@@ -1,4 +1,5 @@
 import { queryOptions } from '@tanstack/react-query';
+import { getFamily, listMyFamilies } from '../families/families';
 import { api, type HealthResponse } from './client';
 
 export const healthQuery = queryOptions({
@@ -22,3 +23,14 @@ export const defaultCatalogQuery = queryOptions({
   },
   staleTime: 60 * 60 * 1000,
 });
+
+export const myFamiliesQuery = queryOptions({
+  queryKey: ['families', 'mine'],
+  queryFn: () => listMyFamilies(api),
+});
+
+export const familyQuery = (familyId: string) =>
+  queryOptions({
+    queryKey: ['families', 'detail', familyId],
+    queryFn: () => getFamily(api, familyId),
+  });
