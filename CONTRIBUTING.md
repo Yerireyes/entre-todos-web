@@ -74,7 +74,7 @@ pnpm api:sync v0.2.0    # un release concreto
 
 ## Versionado
 
-Las versiones siguen [SemVer](https://semver.org/lang/es/) y las calcula [release-please](https://github.com/googleapis/release-please); nadie escribe el número a mano. La web empieza en `0.x`.
+Las versiones siguen [SemVer](https://semver.org/lang/es/) y las calcula [release-please](https://github.com/googleapis/release-please); nadie escribe el número a mano. La web empieza en `0.x`: el primer release es la `0.1.0` (`initial-version`), porque sin releases previos release-please ignora la versión del manifiesto y propondría la `1.0.0`.
 
 | Archivo                         | Qué contiene                                                      |
 | ------------------------------- | ----------------------------------------------------------------- |
