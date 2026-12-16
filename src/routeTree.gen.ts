@@ -21,6 +21,7 @@ import { Route as AppFamiliasFamilyIdIndexRouteImport } from './routes/_app/fami
 import { Route as AppFamiliasFamilyIdCatalogoRouteImport } from './routes/_app/familias/$familyId/catalogo'
 import { Route as AppFamiliasFamilyIdHistorialRouteImport } from './routes/_app/familias/$familyId/historial'
 import { Route as AppFamiliasFamilyIdPenitenciasRouteImport } from './routes/_app/familias/$familyId/penitencias'
+import { Route as AppFamiliasFamilyIdPuntosRouteImport } from './routes/_app/familias/$familyId/puntos'
 import { Route as AppFamiliasFamilyIdRegistrosRouteImport } from './routes/_app/familias/$familyId/registros'
 
 const IndexRoute = IndexRouteImport.update({
@@ -87,6 +88,12 @@ const AppFamiliasFamilyIdPenitenciasRoute =
     path: '/penitencias',
     getParentRoute: () => AppFamiliasFamilyIdRouteRoute,
   } as any)
+const AppFamiliasFamilyIdPuntosRoute =
+  AppFamiliasFamilyIdPuntosRouteImport.update({
+    id: '/puntos',
+    path: '/puntos',
+    getParentRoute: () => AppFamiliasFamilyIdRouteRoute,
+  } as any)
 const AppFamiliasFamilyIdRegistrosRoute =
   AppFamiliasFamilyIdRegistrosRouteImport.update({
     id: '/registros',
@@ -105,6 +112,7 @@ export interface FileRoutesByFullPath {
   '/familias/$familyId/catalogo': typeof AppFamiliasFamilyIdCatalogoRoute
   '/familias/$familyId/historial': typeof AppFamiliasFamilyIdHistorialRoute
   '/familias/$familyId/penitencias': typeof AppFamiliasFamilyIdPenitenciasRoute
+  '/familias/$familyId/puntos': typeof AppFamiliasFamilyIdPuntosRoute
   '/familias/$familyId/registros': typeof AppFamiliasFamilyIdRegistrosRoute
   '/familias/$familyId/': typeof AppFamiliasFamilyIdIndexRoute
 }
@@ -118,6 +126,7 @@ export interface FileRoutesByTo {
   '/familias/$familyId/catalogo': typeof AppFamiliasFamilyIdCatalogoRoute
   '/familias/$familyId/historial': typeof AppFamiliasFamilyIdHistorialRoute
   '/familias/$familyId/penitencias': typeof AppFamiliasFamilyIdPenitenciasRoute
+  '/familias/$familyId/puntos': typeof AppFamiliasFamilyIdPuntosRoute
   '/familias/$familyId/registros': typeof AppFamiliasFamilyIdRegistrosRoute
   '/familias/$familyId': typeof AppFamiliasFamilyIdIndexRoute
 }
@@ -134,6 +143,7 @@ export interface FileRoutesById {
   '/_app/familias/$familyId/catalogo': typeof AppFamiliasFamilyIdCatalogoRoute
   '/_app/familias/$familyId/historial': typeof AppFamiliasFamilyIdHistorialRoute
   '/_app/familias/$familyId/penitencias': typeof AppFamiliasFamilyIdPenitenciasRoute
+  '/_app/familias/$familyId/puntos': typeof AppFamiliasFamilyIdPuntosRoute
   '/_app/familias/$familyId/registros': typeof AppFamiliasFamilyIdRegistrosRoute
   '/_app/familias/$familyId/': typeof AppFamiliasFamilyIdIndexRoute
 }
@@ -150,6 +160,7 @@ export interface FileRouteTypes {
     | '/familias/$familyId/catalogo'
     | '/familias/$familyId/historial'
     | '/familias/$familyId/penitencias'
+    | '/familias/$familyId/puntos'
     | '/familias/$familyId/registros'
     | '/familias/$familyId/'
   fileRoutesByTo: FileRoutesByTo
@@ -163,6 +174,7 @@ export interface FileRouteTypes {
     | '/familias/$familyId/catalogo'
     | '/familias/$familyId/historial'
     | '/familias/$familyId/penitencias'
+    | '/familias/$familyId/puntos'
     | '/familias/$familyId/registros'
     | '/familias/$familyId'
   id:
@@ -178,6 +190,7 @@ export interface FileRouteTypes {
     | '/_app/familias/$familyId/catalogo'
     | '/_app/familias/$familyId/historial'
     | '/_app/familias/$familyId/penitencias'
+    | '/_app/familias/$familyId/puntos'
     | '/_app/familias/$familyId/registros'
     | '/_app/familias/$familyId/'
   fileRoutesById: FileRoutesById
@@ -276,6 +289,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppFamiliasFamilyIdPenitenciasRouteImport
       parentRoute: typeof AppFamiliasFamilyIdRouteRoute
     }
+    '/_app/familias/$familyId/puntos': {
+      id: '/_app/familias/$familyId/puntos'
+      path: '/puntos'
+      fullPath: '/familias/$familyId/puntos'
+      preLoaderRoute: typeof AppFamiliasFamilyIdPuntosRouteImport
+      parentRoute: typeof AppFamiliasFamilyIdRouteRoute
+    }
     '/_app/familias/$familyId/registros': {
       id: '/_app/familias/$familyId/registros'
       path: '/registros'
@@ -290,6 +310,7 @@ interface AppFamiliasFamilyIdRouteRouteChildren {
   AppFamiliasFamilyIdCatalogoRoute: typeof AppFamiliasFamilyIdCatalogoRoute
   AppFamiliasFamilyIdHistorialRoute: typeof AppFamiliasFamilyIdHistorialRoute
   AppFamiliasFamilyIdPenitenciasRoute: typeof AppFamiliasFamilyIdPenitenciasRoute
+  AppFamiliasFamilyIdPuntosRoute: typeof AppFamiliasFamilyIdPuntosRoute
   AppFamiliasFamilyIdRegistrosRoute: typeof AppFamiliasFamilyIdRegistrosRoute
   AppFamiliasFamilyIdIndexRoute: typeof AppFamiliasFamilyIdIndexRoute
 }
@@ -299,6 +320,7 @@ const AppFamiliasFamilyIdRouteRouteChildren: AppFamiliasFamilyIdRouteRouteChildr
     AppFamiliasFamilyIdCatalogoRoute: AppFamiliasFamilyIdCatalogoRoute,
     AppFamiliasFamilyIdHistorialRoute: AppFamiliasFamilyIdHistorialRoute,
     AppFamiliasFamilyIdPenitenciasRoute: AppFamiliasFamilyIdPenitenciasRoute,
+    AppFamiliasFamilyIdPuntosRoute: AppFamiliasFamilyIdPuntosRoute,
     AppFamiliasFamilyIdRegistrosRoute: AppFamiliasFamilyIdRegistrosRoute,
     AppFamiliasFamilyIdIndexRoute: AppFamiliasFamilyIdIndexRoute,
   }
