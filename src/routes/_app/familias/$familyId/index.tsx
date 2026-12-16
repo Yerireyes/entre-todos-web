@@ -1,22 +1,11 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { Link, createFileRoute, notFound } from '@tanstack/react-router';
-import { AddMemberForm, MemberCard } from '../../../components/family-members';
-import { familyQuery } from '../../../lib/api/queries';
-import { PERIOD_LABELS, WEEKDAY_LABELS, isFamilyAdmin } from '../../../lib/families/families';
+import { Link, createFileRoute } from '@tanstack/react-router';
+import { AddMemberForm, MemberCard } from '../../../../components/family-members';
+import { familyQuery } from '../../../../lib/api/queries';
+import { PERIOD_LABELS, WEEKDAY_LABELS, isFamilyAdmin } from '../../../../lib/families/families';
 
-export const Route = createFileRoute('/_app/familias/$familyId')({
-  loader: async ({ context, params }) => {
-    const family = await context.queryClient.ensureQueryData(familyQuery(params.familyId));
-    if (!family) throw notFound();
-  },
-  notFoundComponent: () => (
-    <div className="py-20 text-center">
-      <p className="text-lg">Esta familia no existe o no eres miembro. 🧹</p>
-      <Link to="/inicio" className="mt-4 inline-block font-bold text-brand-700 hover:underline">
-        Volver a tus familias
-      </Link>
-    </div>
-  ),
+/** Que la familia exista lo comprueba `route.tsx`, común a todas sus páginas. */
+export const Route = createFileRoute('/_app/familias/$familyId/')({
   component: FamilyPage,
 });
 
