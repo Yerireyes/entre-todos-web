@@ -1,9 +1,13 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { Link, createFileRoute } from '@tanstack/react-router';
 import { AddMemberForm, MemberCard } from '../../../../components/family-members';
+import { MyPendingPenalties } from '../../../../components/penalty-list';
 import { PeriodSection } from '../../../../components/period-progress';
 import { familyQuery } from '../../../../lib/api/queries';
 import { PERIOD_LABELS, WEEKDAY_LABELS, isFamilyAdmin } from '../../../../lib/families/families';
+
+const heroLink =
+  'inline-block rounded-full bg-white/15 px-4 py-2 text-sm font-bold text-white transition hover:bg-white/25';
 
 /** Que la familia exista lo comprueba `route.tsx`, común a todas sus páginas. */
 export const Route = createFileRoute('/_app/familias/$familyId/')({
@@ -43,16 +47,27 @@ function FamilyPage() {
             }
           />
         </dl>
-        <Link
-          to="/familias/$familyId/catalogo"
-          params={{ familyId: family.id }}
-          className="mt-6 inline-block rounded-full bg-white/15 px-4 py-2 text-sm font-bold text-white transition hover:bg-white/25"
-        >
-          Catálogo de tareas →
-        </Link>
+        <div className="mt-6 flex flex-wrap gap-2">
+          <Link
+            to="/familias/$familyId/catalogo"
+            params={{ familyId: family.id }}
+            className={heroLink}
+          >
+            Catálogo de tareas →
+          </Link>
+          <Link
+            to="/familias/$familyId/penitencias"
+            params={{ familyId: family.id }}
+            className={heroLink}
+          >
+            Penitencias →
+          </Link>
+        </div>
       </section>
 
       <PeriodSection family={family} />
+
+      <MyPendingPenalties family={family} />
 
       <section>
         <h2 className="text-lg font-bold">Miembros</h2>
