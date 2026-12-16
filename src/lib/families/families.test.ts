@@ -266,6 +266,12 @@ describe('miembros', () => {
     expect(memberChanges(family.members[0]!, form)).toEqual({});
   });
 
+  it('el color vacío lo quita (null), y si ya no tenía no cambia nada', () => {
+    const base = { displayName: 'Mateo', role: 'child', capacityPercent: '40', targetPoints: '' };
+    expect(memberChanges(child, formOf({ ...base, color: '' }))).toEqual({ color: null });
+    expect(memberChanges({ ...child, color: null }, formOf({ ...base, color: '' }))).toEqual({});
+  });
+
   it('solo un miembro con cuenta puede ser admin', () => {
     expect(assignableRoles({ hasAccount: true })).toEqual(['admin', 'adult', 'child']);
     expect(assignableRoles({ hasAccount: false })).toEqual(['adult', 'child']);
