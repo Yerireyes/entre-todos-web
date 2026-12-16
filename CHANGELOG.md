@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.1](https://github.com/Yerireyes/entre-todos-web/compare/v0.8.0...v0.8.1) (2026-12-16)
+
+
+### Correcciones
+
+* **auth:** validar el nombre al crear la cuenta [FRT-AUT-0016] ([#23](https://github.com/Yerireyes/entre-todos-web/issues/23)) ([87a00d4](https://github.com/Yerireyes/entre-todos-web/commit/87a00d47cf10360d89d0fbb42efc16aea108e6ba))
+
 ## [0.8.0](https://github.com/Yerireyes/entre-todos-web/compare/v0.7.0...v0.8.0) (2026-12-16)
 
 
