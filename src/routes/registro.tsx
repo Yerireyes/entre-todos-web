@@ -3,7 +3,9 @@ import { Link, createFileRoute, redirect, useNavigate } from '@tanstack/react-ro
 import type { FormEvent } from 'react';
 import { FormCard, FormAlert, SubmitButton, TextField } from '../components/form';
 import { safeRedirect } from '../lib/auth/redirect';
+import { readRegisterForm } from '../lib/auth/register-form';
 import type { RegisterInput } from '../lib/auth/session';
+import { PERSON_NAME_HINT, PERSON_NAME_MAX, PERSON_NAME_MIN } from '../lib/families/families';
 
 /** Coincide con la regla de la API; si no, la API responde el error y se muestra igual. */
 const PASSWORD_MIN_LENGTH = 8;
@@ -37,12 +39,7 @@ function RegisterPage() {
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    register.mutate({
-      name: String(form.get('name')),
-      email: String(form.get('email')),
-      password: String(form.get('password')),
-    });
+    register.mutate(readRegisterForm(new FormData(event.currentTarget)));
   }
 
   return (
@@ -61,8 +58,10 @@ function RegisterPage() {
           autoComplete="name"
           required
           autoFocus
-          maxLength={80}
+          minLength={PERSON_NAME_MIN}
+          maxLength={PERSON_NAME_MAX}
           error={failure?.fieldErrors.name}
+          hint={`${PERSON_NAME_HINT} Así te verá tu familia.`}
         />
         <TextField
           label="Correo"

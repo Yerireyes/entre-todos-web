@@ -3,6 +3,9 @@ import { useState, type FormEvent } from 'react';
 import { api } from '../lib/api/client';
 import type { FormFailure } from '../lib/api/errors';
 import {
+  PERSON_NAME_HINT,
+  PERSON_NAME_MAX,
+  PERSON_NAME_MIN,
   ROLE_LABELS,
   addMember,
   assignableRoles,
@@ -269,10 +272,10 @@ function MemberEditor({
         defaultValue={member.displayName}
         required
         autoFocus
-        minLength={2}
-        maxLength={60}
+        minLength={PERSON_NAME_MIN}
+        maxLength={PERSON_NAME_MAX}
         error={failure?.fieldErrors.displayName}
-        hint="Al menos 2 caracteres."
+        hint={PERSON_NAME_HINT}
       />
       <div className="grid grid-cols-2 gap-3">
         <SelectField
@@ -374,10 +377,10 @@ export function AddMemberForm({ familyId }: { familyId: string }) {
         name="displayName"
         required
         autoFocus
-        minLength={2}
-        maxLength={60}
+        minLength={PERSON_NAME_MIN}
+        maxLength={PERSON_NAME_MAX}
         error={failure?.fieldErrors.displayName}
-        hint="Al menos 2 caracteres."
+        hint={PERSON_NAME_HINT}
       />
       <div className="grid grid-cols-2 gap-3">
         <SelectField

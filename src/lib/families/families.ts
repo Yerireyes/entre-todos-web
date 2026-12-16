@@ -83,6 +83,15 @@ export async function updateMember(
   return { ok: false, error: toFormFailure(error, response.status) };
 }
 
+/**
+ * Largo del nombre de una persona, el mismo que valida la API: el de un miembro y el de la
+ * cuenta, que se copia como nombre del fundador al crear una familia. Sin contar los espacios
+ * de los extremos, que se recortan.
+ */
+export const PERSON_NAME_MIN = 2;
+export const PERSON_NAME_MAX = 40;
+export const PERSON_NAME_HINT = `De ${PERSON_NAME_MIN} a ${PERSON_NAME_MAX} caracteres.`;
+
 /** Lee el formulario de alta de un miembro; lo que se deja vacío lo decide la API. */
 export function readNewMemberForm(form: FormData): CreateMemberInput {
   const capacity = String(form.get('capacityPercent') ?? '').trim();
