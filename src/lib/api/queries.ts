@@ -2,6 +2,7 @@ import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
 import { getFamilyCatalog } from '../catalog/catalog';
 import { getFamily, listMyFamilies } from '../families/families';
 import { previewInvite } from '../families/invites';
+import { listPenalties, type PenaltyFilters } from '../periods/penalties';
 import { getCurrentPeriod } from '../periods/periods';
 import { listTaskLogs, type TaskLogFilters } from '../periods/task-logs';
 import { api, type HealthResponse } from './client';
@@ -67,6 +68,22 @@ export const pendingTaskLogsQuery = (familyId: string) =>
   queryOptions({
     queryKey: ['families', 'task-logs', familyId, 'pending'],
     queryFn: () => listTaskLogs(api, familyId, { status: 'pending' }, undefined, 100),
+  });
+
+/** Penitencias de una familia, paginadas por cursor («Cargar más»). */
+export const penaltiesQuery = (familyId: string, filters: PenaltyFilters) =>
+  infiniteQueryOptions({
+    queryKey: ['families', 'penalties', familyId, 'list', filters],
+    queryFn: ({ pageParam }) => listPenalties(api, familyId, filters, pageParam),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (page) => page.nextCursor ?? undefined,
+  });
+
+/** Penitencias por cumplir de un miembro (hasta 100), para recordárselas en la familia. */
+export const memberPendingPenaltiesQuery = (familyId: string, memberId: string) =>
+  queryOptions({
+    queryKey: ['families', 'penalties', familyId, 'pending', memberId],
+    queryFn: () => listPenalties(api, familyId, { status: 'pending', memberId }, undefined, 100),
   });
 
 /** Vista previa de una invitación; un error de la API llega como resultado, no se reintenta. */
