@@ -3,6 +3,7 @@ import { Link, createFileRoute, redirect, useNavigate } from '@tanstack/react-ro
 import type { FormEvent } from 'react';
 import { FormCard, FormAlert, SubmitButton, TextField } from '../components/form';
 import { safeRedirect } from '../lib/auth/redirect';
+import { formatWait, useRetryWait, visibleFailure } from '../lib/auth/retry-wait';
 import type { LoginInput } from '../lib/auth/session';
 
 interface LoginSearch {
@@ -25,16 +26,21 @@ function LoginPage() {
   const search = Route.useSearch();
   const navigate = useNavigate();
 
+  const wait = useRetryWait();
+
   const login = useMutation({
     mutationFn: (input: LoginInput) => session.login(input),
     onSuccess: async (result) => {
       if (result.ok) await navigate({ href: safeRedirect(search.redirect) });
+      else if (result.error.retryAfterSeconds) wait.block(result.error.retryAfterSeconds);
     },
   });
-  const failure = login.data?.ok === false ? login.data.error : null;
+  const failure = visibleFailure(login.data, wait.remaining);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    // Durante la espera tampoco se envía con Enter.
+    if (wait.remaining > 0) return;
     const form = new FormData(event.currentTarget);
     login.mutate({ email: String(form.get('email')), password: String(form.get('password')) });
   }
@@ -63,7 +69,9 @@ function LoginPage() {
           required
           error={failure?.fieldErrors.password}
         />
-        <SubmitButton pending={login.isPending}>Entrar</SubmitButton>
+        <SubmitButton pending={login.isPending} disabled={wait.remaining > 0}>
+          {wait.remaining > 0 ? `Espera ${formatWait(wait.remaining)}` : 'Entrar'}
+        </SubmitButton>
       </form>
       <p className="mt-6 text-center text-sm text-ink/75">
         ¿No tienes cuenta?{' '}

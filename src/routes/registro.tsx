@@ -4,6 +4,7 @@ import type { FormEvent } from 'react';
 import { FormCard, FormAlert, SubmitButton, TextField } from '../components/form';
 import { safeRedirect } from '../lib/auth/redirect';
 import { readRegisterForm } from '../lib/auth/register-form';
+import { formatWait, useRetryWait, visibleFailure } from '../lib/auth/retry-wait';
 import type { RegisterInput } from '../lib/auth/session';
 import { PERSON_NAME_HINT, PERSON_NAME_MAX, PERSON_NAME_MIN } from '../lib/families/families';
 
@@ -29,16 +30,21 @@ function RegisterPage() {
   const search = Route.useSearch();
   const navigate = useNavigate();
 
+  const wait = useRetryWait();
+
   const register = useMutation({
     mutationFn: (input: RegisterInput) => session.register(input),
     onSuccess: async (result) => {
       if (result.ok) await navigate({ href: safeRedirect(search.redirect) });
+      else if (result.error.retryAfterSeconds) wait.block(result.error.retryAfterSeconds);
     },
   });
-  const failure = register.data?.ok === false ? register.data.error : null;
+  const failure = visibleFailure(register.data, wait.remaining);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    // Durante la espera tampoco se envía con Enter.
+    if (wait.remaining > 0) return;
     register.mutate(readRegisterForm(new FormData(event.currentTarget)));
   }
 
@@ -81,7 +87,9 @@ function RegisterPage() {
           error={failure?.fieldErrors.password}
           hint={`Al menos ${PASSWORD_MIN_LENGTH} caracteres.`}
         />
-        <SubmitButton pending={register.isPending}>Crear cuenta</SubmitButton>
+        <SubmitButton pending={register.isPending} disabled={wait.remaining > 0}>
+          {wait.remaining > 0 ? `Espera ${formatWait(wait.remaining)}` : 'Crear cuenta'}
+        </SubmitButton>
       </form>
       <p className="mt-6 text-center text-sm text-ink/75">
         ¿Ya tienes cuenta?{' '}
