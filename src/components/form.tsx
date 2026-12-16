@@ -33,10 +33,21 @@ export function TextField({ label, error, hint, className, ...input }: TextField
   );
 }
 
+interface SelectOption {
+  value: string;
+  label: string;
+}
+
+/** Opciones agrupadas bajo un título (`<optgroup>`). */
+interface SelectOptionGroup {
+  label: string;
+  options: ReadonlyArray<SelectOption>;
+}
+
 interface SelectFieldProps extends SelectHTMLAttributes<HTMLSelectElement> {
   label: string;
   name: string;
-  options: ReadonlyArray<{ value: string; label: string }>;
+  options: ReadonlyArray<SelectOption | SelectOptionGroup>;
   error?: string | undefined;
   hint?: ReactNode;
 }
@@ -65,11 +76,21 @@ export function SelectField({
         className="mt-1 w-full rounded-xl border border-ink/15 bg-cream px-3 py-2 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100 aria-invalid:border-coral"
         {...select}
       >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
+        {options.map((option) =>
+          'options' in option ? (
+            <optgroup key={option.label} label={option.label}>
+              {option.options.map((item) => (
+                <option key={item.value} value={item.value}>
+                  {item.label}
+                </option>
+              ))}
+            </optgroup>
+          ) : (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ),
+        )}
       </select>
       {message ? (
         <p id={messageId} className={`mt-1 text-xs ${error ? 'text-coral' : 'text-ink/60'}`}>

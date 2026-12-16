@@ -2,6 +2,7 @@ import { queryOptions } from '@tanstack/react-query';
 import { getFamilyCatalog } from '../catalog/catalog';
 import { getFamily, listMyFamilies } from '../families/families';
 import { previewInvite } from '../families/invites';
+import { getCurrentPeriod } from '../periods/periods';
 import { api, type HealthResponse } from './client';
 
 export const healthQuery = queryOptions({
@@ -42,6 +43,13 @@ export const familyCatalogQuery = (familyId: string) =>
   queryOptions({
     queryKey: ['families', 'catalog', familyId],
     queryFn: () => getFamilyCatalog(api, familyId),
+  });
+
+/** Progreso del periodo en curso de una familia; `null` si no existe o no eres miembro. */
+export const currentPeriodQuery = (familyId: string) =>
+  queryOptions({
+    queryKey: ['families', 'period', familyId],
+    queryFn: () => getCurrentPeriod(api, familyId),
   });
 
 /** Vista previa de una invitación; un error de la API llega como resultado, no se reintenta. */
