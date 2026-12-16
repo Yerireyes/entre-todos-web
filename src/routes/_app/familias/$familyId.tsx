@@ -62,6 +62,7 @@ function FamilyPage() {
             <MemberCard
               key={member.id}
               familyId={family.id}
+              familyName={family.name}
               member={member}
               canManage={canManage}
             />
@@ -87,6 +88,7 @@ function FamilyPage() {
               <MemberCard
                 key={member.id}
                 familyId={family.id}
+                familyName={family.name}
                 member={member}
                 canManage={canManage}
               />
