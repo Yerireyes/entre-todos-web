@@ -116,11 +116,20 @@ export function FormAlert({ children }: { children: ReactNode }) {
   );
 }
 
-export function SubmitButton({ pending, children }: { pending: boolean; children: ReactNode }) {
+export function SubmitButton({
+  pending,
+  disabled = false,
+  children,
+}: {
+  pending: boolean;
+  /** Además de mientras se envía, p. ej. durante la espera tras demasiados intentos. */
+  disabled?: boolean;
+  children: ReactNode;
+}) {
   return (
     <button
       type="submit"
-      disabled={pending}
+      disabled={pending || disabled}
       className="w-full rounded-xl bg-brand-700 py-2.5 font-bold text-white transition hover:bg-brand-900 disabled:opacity-60"
     >
       {pending ? 'Un momento…' : children}

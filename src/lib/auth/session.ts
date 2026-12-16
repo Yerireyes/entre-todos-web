@@ -1,5 +1,5 @@
 import type { Client } from 'openapi-fetch';
-import { toFormFailure, type FormFailure } from '../api/errors';
+import { parseRetryAfter, toFormFailure, type FormFailure } from '../api/errors';
 import type { paths } from '../api/schema';
 
 type JsonBody<T> = T extends { content: { 'application/json': infer B } } ? B : never;
@@ -40,6 +40,8 @@ export interface SessionOptions {
 /** Margen para renovar antes de que el access token venza en medio de una petición. */
 const EXPIRY_MARGIN_MS = 30_000;
 const REFRESH_ATTEMPTS = 3;
+/** Espera si un 429 llega sin `Retry-After` legible: para no reenviar enseguida. */
+const DEFAULT_RETRY_AFTER_SECONDS = 60;
 
 export type Session = ReturnType<typeof createSession>;
 
@@ -157,7 +159,13 @@ export function createSession(client: Client<paths>, options: SessionOptions = {
       options.channel?.postMessage('login');
       return { ok: true, user: data.user };
     }
-    return { ok: false, error: toFormFailure(error, response.status) };
+    const failure = toFormFailure(error, response.status);
+    // Demasiados intentos (login o registro): la API dice cuánto esperar.
+    if (response.status === 429) {
+      failure.retryAfterSeconds =
+        parseRetryAfter(response.headers.get('Retry-After'), now()) ?? DEFAULT_RETRY_AFTER_SECONDS;
+    }
+    return { ok: false, error: failure };
   }
 
   options.channel?.addEventListener('message', ({ data }) => {
