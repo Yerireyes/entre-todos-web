@@ -80,6 +80,13 @@ export function SelectField({
   );
 }
 
+/** Botón principal de una acción dentro de una tarjeta (Guardar, Añadir…). */
+export const buttonPrimary =
+  'rounded-xl bg-brand-700 px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-900 disabled:opacity-60';
+/** Botón secundario, sin fondo (Cancelar, Editar…). */
+export const buttonSecondary =
+  'rounded-xl px-4 py-2 text-sm font-bold text-ink/70 transition hover:bg-ink/5 disabled:opacity-60';
+
 export function FormAlert({ children }: { children: ReactNode }) {
   return (
     <p role="alert" className="rounded-xl bg-coral/10 px-3 py-2 text-sm font-semibold text-coral">

@@ -20,7 +20,7 @@ import {
   inviteLink,
   type MemberInvite,
 } from '../lib/families/invites';
-import { FormAlert, SelectField, TextField } from './form';
+import { FormAlert, SelectField, TextField, buttonPrimary, buttonSecondary } from './form';
 
 /** Tras cualquier cambio se recargan la familia y la lista de familias (el rol propio puede cambiar). */
 function useRefreshFamilies() {
@@ -41,11 +41,6 @@ function failureOf(mutation: {
   }
   return mutation.data?.ok === false ? mutation.data.error : null;
 }
-
-const buttonPrimary =
-  'rounded-xl bg-brand-700 px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-900 disabled:opacity-60';
-const buttonSecondary =
-  'rounded-xl px-4 py-2 text-sm font-bold text-ink/70 transition hover:bg-ink/5 disabled:opacity-60';
 
 export function MemberCard({
   familyId,
