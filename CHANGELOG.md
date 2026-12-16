@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/Yerireyes/entre-todos-web/compare/v0.6.0...v0.7.0) (2026-12-16)
+
+
+### Nuevas funcionalidades
+
+* **periods:** historial de periodos cerrados [FRT-PER-0014] ([#19](https://github.com/Yerireyes/entre-todos-web/issues/19)) ([553e08c](https://github.com/Yerireyes/entre-todos-web/commit/553e08cdb850082f89812a71fbc16a586bafacdc))
+
 ## [0.6.0](https://github.com/Yerireyes/entre-todos-web/compare/v0.5.0...v0.6.0) (2026-12-16)
 
 
