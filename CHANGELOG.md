@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.1](https://github.com/Yerireyes/entre-todos-web/compare/v0.9.0...v0.9.1) (2026-12-16)
+
+
+### Correcciones
+
+* **families:** errores de la tarjeta y color de un miembro [FRT-FAM-0018] ([#27](https://github.com/Yerireyes/entre-todos-web/issues/27)) ([327fc9d](https://github.com/Yerireyes/entre-todos-web/commit/327fc9d94b75e3182533c30d7eeee38620b18f2a))
+
 ## [0.9.0](https://github.com/Yerireyes/entre-todos-web/compare/v0.8.1...v0.9.0) (2026-12-16)
 
 
