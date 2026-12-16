@@ -2,6 +2,7 @@ import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
 import { getFamilyCatalog } from '../catalog/catalog';
 import { getFamily, listMyFamilies } from '../families/families';
 import { previewInvite } from '../families/invites';
+import { listClosedPeriods } from '../periods/closed-periods';
 import { listPenalties, type PenaltyFilters } from '../periods/penalties';
 import { getCurrentPeriod } from '../periods/periods';
 import { listTaskLogs, type TaskLogFilters } from '../periods/task-logs';
@@ -52,6 +53,15 @@ export const currentPeriodQuery = (familyId: string) =>
   queryOptions({
     queryKey: ['families', 'period', familyId],
     queryFn: () => getCurrentPeriod(api, familyId),
+  });
+
+/** Periodos cerrados de una familia, del más reciente al más antiguo («Cargar más»). */
+export const closedPeriodsQuery = (familyId: string) =>
+  infiniteQueryOptions({
+    queryKey: ['families', 'periods', familyId, 'closed'],
+    queryFn: ({ pageParam }) => listClosedPeriods(api, familyId, pageParam),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (page) => page.nextCursor ?? undefined,
   });
 
 /** Historial de registros de una familia, paginado por cursor («Cargar más»). */

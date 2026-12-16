@@ -59,7 +59,11 @@ export function PenaltyItem({
       if (stale) onStale(result.error.message);
       if (result.ok || stale) {
         setChoice(null);
-        await queryClient.invalidateQueries({ queryKey: ['families', 'penalties', family.id] });
+        // Cambian las listas de penitencias y su estado en el historial de periodos.
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: ['families', 'penalties', family.id] }),
+          queryClient.invalidateQueries({ queryKey: ['families', 'periods', family.id] }),
+        ]);
       }
     },
   });

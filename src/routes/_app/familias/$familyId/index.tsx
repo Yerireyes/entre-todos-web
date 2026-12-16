@@ -62,6 +62,13 @@ function FamilyPage() {
           >
             Penitencias →
           </Link>
+          <Link
+            to="/familias/$familyId/historial"
+            params={{ familyId: family.id }}
+            className={heroLink}
+          >
+            Historial →
+          </Link>
         </div>
       </section>
 
