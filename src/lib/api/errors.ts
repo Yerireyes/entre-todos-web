@@ -11,6 +11,8 @@ export interface FormFailure {
   message: string;
   fieldErrors: Partial<Record<string, string>>;
   code?: ApiErrorCode;
+  /** Segundos a esperar antes de reintentar, tras un 429 (`too_many_attempts`). */
+  retryAfterSeconds?: number;
 }
 
 /** Convierte el cuerpo `ApiError` de una respuesta fallida en mensajes para el formulario. */
@@ -26,4 +28,16 @@ export function toFormFailure(error: unknown, status: number): FormFailure {
         ? 'El servidor no responde. Inténtalo en un momento.'
         : 'No se pudo completar. Inténtalo de nuevo.';
   return body.code ? { message, fieldErrors, code: body.code } : { message, fieldErrors };
+}
+
+/**
+ * Segundos que pide esperar la cabecera `Retry-After`, en cualquiera de sus dos formas: segundos
+ * o fecha HTTP. `undefined` si falta o no se entiende.
+ */
+export function parseRetryAfter(header: string | null, now: number): number | undefined {
+  const value = header?.trim();
+  if (!value) return undefined;
+  if (/^\d+$/.test(value)) return Number(value);
+  const date = Date.parse(value);
+  return Number.isNaN(date) ? undefined : Math.max(0, Math.ceil((date - now) / 1000));
 }

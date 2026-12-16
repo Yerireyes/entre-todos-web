@@ -123,6 +123,41 @@ describe('sesión del navegador', () => {
     });
   });
 
+  it('demasiados intentos (429): devuelve el mensaje y cuántos segundos esperar', async () => {
+    const { api, session } = setup();
+    const body = {
+      statusCode: 429,
+      code: 'too_many_attempts',
+      message: 'Demasiados intentos. Vuelve a intentarlo en 15 minutos.',
+    };
+    api.on(
+      'POST',
+      '/api/v1/auth/login',
+      () =>
+        new Response(JSON.stringify(body), {
+          status: 429,
+          headers: { 'Content-Type': 'application/json', 'Retry-After': '873' },
+        }),
+      () => json(429, body),
+    );
+
+    const first = await session.login({ email: 'ana@example.com', password: testPassword() });
+    expect(first).toEqual({
+      ok: false,
+      error: {
+        message: body.message,
+        fieldErrors: {},
+        code: 'too_many_attempts',
+        retryAfterSeconds: 873,
+      },
+    });
+    expect(session.getSnapshot().status).not.toBe('authenticated');
+
+    // Sin la cabecera se espera igual un rato, para no reenviar enseguida.
+    const second = await session.login({ email: 'ana@example.com', password: testPassword() });
+    expect(second.ok === false && second.error.retryAfterSeconds).toBe(60);
+  });
+
   it('logout cierra la sesión aquí y en las demás pestañas', async () => {
     const { api, channel, session } = setup();
     api.on('POST', REFRESH, () => authOk('token-1'));
