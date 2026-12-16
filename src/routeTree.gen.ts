@@ -15,8 +15,10 @@ import { Route as InvitacionRouteImport } from './routes/invitacion'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegistroRouteImport } from './routes/registro'
 import { Route as AppInicioRouteImport } from './routes/_app/inicio'
-import { Route as AppFamiliasFamilyIdRouteImport } from './routes/_app/familias/$familyId'
+import { Route as AppFamiliasFamilyIdRouteRouteImport } from './routes/_app/familias/$familyId/route'
 import { Route as AppFamiliasNuevaRouteImport } from './routes/_app/familias/nueva'
+import { Route as AppFamiliasFamilyIdIndexRouteImport } from './routes/_app/familias/$familyId/index'
+import { Route as AppFamiliasFamilyIdCatalogoRouteImport } from './routes/_app/familias/$familyId/catalogo'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -47,16 +49,29 @@ const AppInicioRoute = AppInicioRouteImport.update({
   path: '/inicio',
   getParentRoute: () => AppRoute,
 } as any)
-const AppFamiliasFamilyIdRoute = AppFamiliasFamilyIdRouteImport.update({
-  id: '/familias/$familyId',
-  path: '/familias/$familyId',
-  getParentRoute: () => AppRoute,
-} as any)
+const AppFamiliasFamilyIdRouteRoute =
+  AppFamiliasFamilyIdRouteRouteImport.update({
+    id: '/familias/$familyId',
+    path: '/familias/$familyId',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppFamiliasNuevaRoute = AppFamiliasNuevaRouteImport.update({
   id: '/familias/nueva',
   path: '/familias/nueva',
   getParentRoute: () => AppRoute,
 } as any)
+const AppFamiliasFamilyIdIndexRoute =
+  AppFamiliasFamilyIdIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AppFamiliasFamilyIdRouteRoute,
+  } as any)
+const AppFamiliasFamilyIdCatalogoRoute =
+  AppFamiliasFamilyIdCatalogoRouteImport.update({
+    id: '/catalogo',
+    path: '/catalogo',
+    getParentRoute: () => AppFamiliasFamilyIdRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -64,8 +79,10 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/registro': typeof RegistroRoute
   '/inicio': typeof AppInicioRoute
-  '/familias/$familyId': typeof AppFamiliasFamilyIdRoute
+  '/familias/$familyId': typeof AppFamiliasFamilyIdRouteRouteWithChildren
   '/familias/nueva': typeof AppFamiliasNuevaRoute
+  '/familias/$familyId/catalogo': typeof AppFamiliasFamilyIdCatalogoRoute
+  '/familias/$familyId/': typeof AppFamiliasFamilyIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -73,8 +90,9 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/registro': typeof RegistroRoute
   '/inicio': typeof AppInicioRoute
-  '/familias/$familyId': typeof AppFamiliasFamilyIdRoute
   '/familias/nueva': typeof AppFamiliasNuevaRoute
+  '/familias/$familyId/catalogo': typeof AppFamiliasFamilyIdCatalogoRoute
+  '/familias/$familyId': typeof AppFamiliasFamilyIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -84,8 +102,10 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/registro': typeof RegistroRoute
   '/_app/inicio': typeof AppInicioRoute
-  '/_app/familias/$familyId': typeof AppFamiliasFamilyIdRoute
+  '/_app/familias/$familyId': typeof AppFamiliasFamilyIdRouteRouteWithChildren
   '/_app/familias/nueva': typeof AppFamiliasNuevaRoute
+  '/_app/familias/$familyId/catalogo': typeof AppFamiliasFamilyIdCatalogoRoute
+  '/_app/familias/$familyId/': typeof AppFamiliasFamilyIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -97,6 +117,8 @@ export interface FileRouteTypes {
     | '/inicio'
     | '/familias/$familyId'
     | '/familias/nueva'
+    | '/familias/$familyId/catalogo'
+    | '/familias/$familyId/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -104,8 +126,9 @@ export interface FileRouteTypes {
     | '/login'
     | '/registro'
     | '/inicio'
-    | '/familias/$familyId'
     | '/familias/nueva'
+    | '/familias/$familyId/catalogo'
+    | '/familias/$familyId'
   id:
     | '__root__'
     | '/'
@@ -116,6 +139,8 @@ export interface FileRouteTypes {
     | '/_app/inicio'
     | '/_app/familias/$familyId'
     | '/_app/familias/nueva'
+    | '/_app/familias/$familyId/catalogo'
+    | '/_app/familias/$familyId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -174,7 +199,7 @@ declare module '@tanstack/react-router' {
       id: '/_app/familias/$familyId'
       path: '/familias/$familyId'
       fullPath: '/familias/$familyId'
-      preLoaderRoute: typeof AppFamiliasFamilyIdRouteImport
+      preLoaderRoute: typeof AppFamiliasFamilyIdRouteRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/familias/nueva': {
@@ -184,18 +209,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppFamiliasNuevaRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/familias/$familyId/': {
+      id: '/_app/familias/$familyId/'
+      path: '/'
+      fullPath: '/familias/$familyId/'
+      preLoaderRoute: typeof AppFamiliasFamilyIdIndexRouteImport
+      parentRoute: typeof AppFamiliasFamilyIdRouteRoute
+    }
+    '/_app/familias/$familyId/catalogo': {
+      id: '/_app/familias/$familyId/catalogo'
+      path: '/catalogo'
+      fullPath: '/familias/$familyId/catalogo'
+      preLoaderRoute: typeof AppFamiliasFamilyIdCatalogoRouteImport
+      parentRoute: typeof AppFamiliasFamilyIdRouteRoute
+    }
   }
 }
 
+interface AppFamiliasFamilyIdRouteRouteChildren {
+  AppFamiliasFamilyIdCatalogoRoute: typeof AppFamiliasFamilyIdCatalogoRoute
+  AppFamiliasFamilyIdIndexRoute: typeof AppFamiliasFamilyIdIndexRoute
+}
+
+const AppFamiliasFamilyIdRouteRouteChildren: AppFamiliasFamilyIdRouteRouteChildren =
+  {
+    AppFamiliasFamilyIdCatalogoRoute: AppFamiliasFamilyIdCatalogoRoute,
+    AppFamiliasFamilyIdIndexRoute: AppFamiliasFamilyIdIndexRoute,
+  }
+
+const AppFamiliasFamilyIdRouteRouteWithChildren =
+  AppFamiliasFamilyIdRouteRoute._addFileChildren(
+    AppFamiliasFamilyIdRouteRouteChildren,
+  )
+
 interface AppRouteChildren {
   AppInicioRoute: typeof AppInicioRoute
-  AppFamiliasFamilyIdRoute: typeof AppFamiliasFamilyIdRoute
+  AppFamiliasFamilyIdRouteRoute: typeof AppFamiliasFamilyIdRouteRouteWithChildren
   AppFamiliasNuevaRoute: typeof AppFamiliasNuevaRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppInicioRoute: AppInicioRoute,
-  AppFamiliasFamilyIdRoute: AppFamiliasFamilyIdRoute,
+  AppFamiliasFamilyIdRouteRoute: AppFamiliasFamilyIdRouteRouteWithChildren,
   AppFamiliasNuevaRoute: AppFamiliasNuevaRoute,
 }
 

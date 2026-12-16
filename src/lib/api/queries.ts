@@ -1,4 +1,5 @@
 import { queryOptions } from '@tanstack/react-query';
+import { getFamilyCatalog } from '../catalog/catalog';
 import { getFamily, listMyFamilies } from '../families/families';
 import { previewInvite } from '../families/invites';
 import { api, type HealthResponse } from './client';
@@ -34,6 +35,13 @@ export const familyQuery = (familyId: string) =>
   queryOptions({
     queryKey: ['families', 'detail', familyId],
     queryFn: () => getFamily(api, familyId),
+  });
+
+/** Catálogo de tareas de una familia; `null` si no existe o no eres miembro. */
+export const familyCatalogQuery = (familyId: string) =>
+  queryOptions({
+    queryKey: ['families', 'catalog', familyId],
+    queryFn: () => getFamilyCatalog(api, familyId),
   });
 
 /** Vista previa de una invitación; un error de la API llega como resultado, no se reintenta. */
