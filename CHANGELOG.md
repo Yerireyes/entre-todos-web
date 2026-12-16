@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/Yerireyes/entre-todos-web/compare/v0.5.0...v0.6.0) (2026-12-16)
+
+
+### Nuevas funcionalidades
+
+* **periods:** ver y resolver las penitencias [FRT-PER-0013] ([#17](https://github.com/Yerireyes/entre-todos-web/issues/17)) ([aedabb2](https://github.com/Yerireyes/entre-todos-web/commit/aedabb23fcce31237b87543d7c04dbf8b404a7d5))
+
 ## [0.5.0](https://github.com/Yerireyes/entre-todos-web/compare/v0.4.0...v0.5.0) (2026-12-16)
 
 
