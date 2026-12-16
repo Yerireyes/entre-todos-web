@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.0](https://github.com/Yerireyes/entre-todos-web/compare/v0.8.1...v0.9.0) (2026-12-16)
+
+
+### Nuevas funcionalidades
+
+* **auth:** avisar del límite de intentos al entrar y al crear la cuenta [FRT-AUT-0017] ([#25](https://github.com/Yerireyes/entre-todos-web/issues/25)) ([2aac0ac](https://github.com/Yerireyes/entre-todos-web/commit/2aac0ac81dc423d18368bd2923926888203b7644))
+
 ## [0.8.1](https://github.com/Yerireyes/entre-todos-web/compare/v0.8.0...v0.8.1) (2026-12-16)
 
 
