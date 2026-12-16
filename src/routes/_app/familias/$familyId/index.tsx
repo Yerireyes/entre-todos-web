@@ -42,6 +42,13 @@ function FamilyPage() {
             }
           />
         </dl>
+        <Link
+          to="/familias/$familyId/catalogo"
+          params={{ familyId: family.id }}
+          className="mt-6 inline-block rounded-full bg-white/15 px-4 py-2 text-sm font-bold text-white transition hover:bg-white/25"
+        >
+          Catálogo de tareas →
+        </Link>
       </section>
 
       <section>
