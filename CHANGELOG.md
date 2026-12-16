@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/Yerireyes/entre-todos-web/compare/v0.3.0...v0.4.0) (2026-12-16)
+
+
+### Nuevas funcionalidades
+
+* **periods:** registrar tareas y ver el progreso del periodo [FRT-PER-0011] ([#13](https://github.com/Yerireyes/entre-todos-web/issues/13)) ([4a7485c](https://github.com/Yerireyes/entre-todos-web/commit/4a7485c42e7394c2bb668072f7b352a5e199da2a))
+
 ## [0.3.0](https://github.com/Yerireyes/entre-todos-web/compare/v0.2.0...v0.3.0) (2026-12-16)
 
 
