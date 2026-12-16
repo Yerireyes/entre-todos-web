@@ -123,9 +123,11 @@ export function memberChanges(member: FamilyMember, form: FormData): UpdateMembe
   const targetPoints = target === '' ? null : Number(target);
   if (targetPoints !== member.targetPoints) changes.targetPoints = targetPoints;
 
+  // Sin campo no se toca el color; vacío es «sin color» (`null`).
   const color = form.get('color');
-  if (typeof color === 'string' && color.toLowerCase() !== member.color?.toLowerCase()) {
-    changes.color = color;
+  if (typeof color === 'string') {
+    const next = color === '' ? null : color;
+    if (next?.toLowerCase() !== member.color?.toLowerCase()) changes.color = next;
   }
   return changes;
 }

@@ -271,6 +271,9 @@ function MemberEditor({
   const refresh = useRefreshFamilies();
   // Sin color, el selector no envía nada hasta que se elige uno (si no, mandaría #000000).
   const [colorTouched, setColorTouched] = useState(false);
+  // «Quitar el color»: se envía vacío y la API lo guarda como `null`.
+  const [colorCleared, setColorCleared] = useState(false);
+  const hasColor = (member.color !== null || colorTouched) && !colorCleared;
 
   const save = useMutation({
     mutationFn: (changes: UpdateMemberInput) => updateMember(api, familyId, member.id, changes),
@@ -337,15 +340,50 @@ function MemberEditor({
           error={failure?.fieldErrors.targetPoints}
           hint="Vacía: su parte de la meta común."
         />
-        <TextField
-          label="Color"
-          name={member.color || colorTouched ? 'color' : 'color-sin-elegir'}
-          type="color"
-          defaultValue={member.color ?? '#2a9d8f'}
-          onChange={() => setColorTouched(true)}
-          className="[&_input]:h-10 [&_input]:p-1"
-          error={failure?.fieldErrors.color}
-        />
+        {colorCleared ? (
+          <div>
+            <p className="block text-sm font-semibold">Color</p>
+            <input type="hidden" name="color" value="" />
+            <p className="mt-1 flex h-10 items-center rounded-xl border border-dashed border-ink/20 px-3 text-sm text-ink/60">
+              Sin color
+            </p>
+            <p className="mt-1 text-xs">
+              <button
+                type="button"
+                className="font-bold text-brand-700 hover:underline"
+                onClick={() => {
+                  setColorCleared(false);
+                  setColorTouched(true);
+                }}
+              >
+                Elegir un color
+              </button>
+            </p>
+          </div>
+        ) : (
+          <TextField
+            label="Color"
+            name={hasColor ? 'color' : 'color-sin-elegir'}
+            type="color"
+            defaultValue={member.color ?? '#2a9d8f'}
+            onChange={() => setColorTouched(true)}
+            className="[&_input]:h-10 [&_input]:p-1"
+            error={failure?.fieldErrors.color}
+            hint={
+              hasColor ? (
+                <button
+                  type="button"
+                  className="font-bold text-brand-700 hover:underline"
+                  onClick={() => setColorCleared(true)}
+                >
+                  Quitar el color
+                </button>
+              ) : (
+                'Sin elegir: se usa el de la app.'
+              )
+            }
+          />
+        )}
       </div>
       <div className="flex justify-end gap-2">
         <button type="button" className={buttonSecondary} onClick={onDone}>
