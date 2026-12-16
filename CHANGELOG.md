@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.0](https://github.com/Yerireyes/entre-todos-web/compare/v0.1.0...v0.2.0) (2026-12-16)
+
+
+### Nuevas funcionalidades
+
+* **families:** invitar a miembros sin cuenta a reclamar su perfil [FRT-FAM-0008] ([#8](https://github.com/Yerireyes/entre-todos-web/issues/8)) ([15361b6](https://github.com/Yerireyes/entre-todos-web/commit/15361b6f34635c6c309dec3a1f4214bb2ac1b386))
+
+
+### Correcciones
+
+* **families:** invitaciones al cambiar de enlace y botones en el móvil [FRT-FAM-0009] ([#10](https://github.com/Yerireyes/entre-todos-web/issues/10)) ([841bc80](https://github.com/Yerireyes/entre-todos-web/commit/841bc80e05d63665c81f6e7a64616490b7f75882))
+
 ## 0.1.0 (2026-12-15)
 
 
