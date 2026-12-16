@@ -269,8 +269,10 @@ function MemberEditor({
         defaultValue={member.displayName}
         required
         autoFocus
+        minLength={2}
         maxLength={60}
         error={failure?.fieldErrors.displayName}
+        hint="Al menos 2 caracteres."
       />
       <div className="grid grid-cols-2 gap-3">
         <SelectField
@@ -372,8 +374,10 @@ export function AddMemberForm({ familyId }: { familyId: string }) {
         name="displayName"
         required
         autoFocus
+        minLength={2}
         maxLength={60}
         error={failure?.fieldErrors.displayName}
+        hint="Al menos 2 caracteres."
       />
       <div className="grid grid-cols-2 gap-3">
         <SelectField
