@@ -11,6 +11,7 @@ import {
   isStaleLogFormError,
   logDayOptions,
   loggableMembers,
+  myMember,
   progressBar,
   readTaskLogForm,
   taskOptions,
@@ -19,6 +20,7 @@ import {
   type PeriodProgress,
   type TaskLog,
 } from '../lib/periods/periods';
+import { canAdjustPoints } from '../lib/periods/point-adjustments';
 import { canReview, isReviewer } from '../lib/periods/task-logs';
 import { FormAlert, SelectField, TextField, buttonPrimary, buttonSecondary } from './form';
 
@@ -66,6 +68,8 @@ export function PeriodSection({ family }: { family: Family }) {
           ) : null;
         })}
       </ul>
+
+      <AdjustmentsLink family={family} />
 
       {lastLog && !logging ? (
         <LoggedNotice log={lastLog} member={byId.get(lastLog.doneByMemberId)} />
@@ -149,6 +153,27 @@ export function ProgressRow({
         </div>
       ) : null}
     </li>
+  );
+}
+
+/**
+ * Enlace a los bonos y descuentos: un admin va a la lista de todos, para dar uno nuevo; los
+ * demás, a los suyos («¿por qué cambiaron mis puntos?»).
+ */
+function AdjustmentsLink({ family }: { family: Family }) {
+  const me = myMember(family);
+  const admin = canAdjustPoints(family);
+  return (
+    <p className="mt-3 text-right text-sm">
+      <Link
+        to="/familias/$familyId/puntos"
+        params={{ familyId: family.id }}
+        search={admin || !me ? {} : { memberId: me.id }}
+        className="font-bold text-brand-700 hover:underline"
+      >
+        {admin ? 'Bonos y descuentos →' : '¿Por qué cambiaron mis puntos?'}
+      </Link>
+    </p>
   );
 }
 

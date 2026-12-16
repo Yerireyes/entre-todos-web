@@ -5,6 +5,7 @@ import { previewInvite } from '../families/invites';
 import { listClosedPeriods } from '../periods/closed-periods';
 import { listPenalties, type PenaltyFilters } from '../periods/penalties';
 import { getCurrentPeriod } from '../periods/periods';
+import { listPointAdjustments, type PointAdjustmentFilters } from '../periods/point-adjustments';
 import { listTaskLogs, type TaskLogFilters } from '../periods/task-logs';
 import { api, type HealthResponse } from './client';
 
@@ -94,6 +95,15 @@ export const memberPendingPenaltiesQuery = (familyId: string, memberId: string) 
   queryOptions({
     queryKey: ['families', 'penalties', familyId, 'pending', memberId],
     queryFn: () => listPenalties(api, familyId, { status: 'pending', memberId }, undefined, 100),
+  });
+
+/** Bonos y descuentos de una familia, paginados por cursor («Cargar más»). */
+export const pointAdjustmentsQuery = (familyId: string, filters: PointAdjustmentFilters) =>
+  infiniteQueryOptions({
+    queryKey: ['families', 'point-adjustments', familyId, 'list', filters],
+    queryFn: ({ pageParam }) => listPointAdjustments(api, familyId, filters, pageParam),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (page) => page.nextCursor ?? undefined,
   });
 
 /** Vista previa de una invitación; un error de la API llega como resultado, no se reintenta. */
