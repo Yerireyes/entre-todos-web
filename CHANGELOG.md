@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/Yerireyes/entre-todos-web/compare/v0.2.0...v0.3.0) (2026-12-16)
+
+
+### Nuevas funcionalidades
+
+* **catalog:** ver y editar el catálogo de tareas de la familia [FRT-CAT-0010] ([#11](https://github.com/Yerireyes/entre-todos-web/issues/11)) ([2588b56](https://github.com/Yerireyes/entre-todos-web/commit/2588b56d8b363145c89cbdec4cfe3af1b2e11e97))
+
 ## [0.2.0](https://github.com/Yerireyes/entre-todos-web/compare/v0.1.0...v0.2.0) (2026-12-16)
 
 
