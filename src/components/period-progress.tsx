@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link } from '@tanstack/react-router';
 import { useState, type FormEvent } from 'react';
 import { api } from '../lib/api/client';
-import { currentPeriodQuery, familyCatalogQuery } from '../lib/api/queries';
+import { currentPeriodQuery, familyCatalogQuery, pendingTaskLogsQuery } from '../lib/api/queries';
 import type { Family, FamilyMember } from '../lib/families/families';
 import {
   canLogForOthers,
@@ -18,6 +19,7 @@ import {
   type PeriodProgress,
   type TaskLog,
 } from '../lib/periods/periods';
+import { canReview, isReviewer } from '../lib/periods/task-logs';
 import { FormAlert, SelectField, TextField, buttonPrimary, buttonSecondary } from './form';
 
 /** Progreso de cada miembro en el periodo en curso y el formulario para registrar una tarea. */
@@ -42,9 +44,18 @@ export function PeriodSection({ family }: { family: Family }) {
 
   return (
     <section className="rounded-3xl bg-white p-5 shadow-sm sm:p-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 className="text-lg font-bold">Este periodo</h2>
-        <p className="text-sm text-ink/70">{formatPeriod(progress.period, family.timezone)}</p>
+        <p className="text-sm text-ink/70">
+          {formatPeriod(progress.period, family.timezone)} ·{' '}
+          <Link
+            to="/familias/$familyId/registros"
+            params={{ familyId: family.id }}
+            className="font-bold text-brand-700 hover:underline"
+          >
+            Ver registros
+          </Link>
+        </p>
       </div>
 
       <ul className="mt-4 space-y-4">
@@ -59,6 +70,8 @@ export function PeriodSection({ family }: { family: Family }) {
       {lastLog && !logging ? (
         <LoggedNotice log={lastLog} member={byId.get(lastLog.doneByMemberId)} />
       ) : null}
+
+      {isReviewer(family) ? <PendingReviewNotice family={family} /> : null}
 
       <div className="mt-5">
         {logging ? (
@@ -132,6 +145,31 @@ function ProgressRow({ member, progress }: { member: FamilyMember; progress: Mem
   );
 }
 
+/** Aviso para los adultos de que hay registros esperando su aprobación (no los propios). */
+function PendingReviewNotice({ family }: { family: Family }) {
+  const pending = useQuery(pendingTaskLogsQuery(family.id));
+  const page = pending.data;
+  if (!page) return null;
+  const count = page.items.filter((log) => canReview(family, log)).length;
+  if (count === 0) return null;
+  const more = page.nextCursor ? '+' : '';
+  return (
+    <Link
+      to="/familias/$familyId/registros"
+      params={{ familyId: family.id }}
+      search={{ status: 'pending' }}
+      className="mt-5 flex items-center justify-between gap-3 rounded-xl bg-sun/15 px-3 py-2 text-sm font-semibold transition hover:bg-sun/25"
+    >
+      <span>
+        {count === 1 && !more
+          ? 'Hay 1 registro por aprobar.'
+          : `Hay ${count}${more} registros por aprobar.`}
+      </span>
+      <span className="shrink-0 font-bold text-brand-700">Revisar →</span>
+    </Link>
+  );
+}
+
 function LoggedNotice({ log, member }: { log: TaskLog; member: FamilyMember | undefined }) {
   const whose = member && !member.isMe ? ` de ${member.displayName}` : '';
   return (
@@ -161,7 +199,10 @@ function TaskLogForm({
     mutationFn: (input: CreateTaskLogInput) => createTaskLog(api, family.id, input),
     onSuccess: async (result) => {
       if (result.ok) {
-        await queryClient.invalidateQueries({ queryKey: currentPeriodQuery(family.id).queryKey });
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: currentPeriodQuery(family.id).queryKey }),
+          queryClient.invalidateQueries({ queryKey: ['families', 'task-logs', family.id] }),
+        ]);
         onDone(result.log);
       } else if (isStaleLogFormError(result.error)) {
         await queryClient.invalidateQueries({ queryKey: ['families'] });
