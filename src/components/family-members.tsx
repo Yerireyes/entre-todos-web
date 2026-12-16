@@ -214,7 +214,8 @@ function InvitePanel({
           No se pudo copiar: selecciona el enlace y cópialo a mano.
         </p>
       ) : null}
-      <div className="flex flex-wrap justify-end gap-2">
+      {/* Más compacto que el resto: los tres botones caben en una línea en un móvil. */}
+      <div className="flex flex-wrap justify-end gap-1 [&>button]:px-3">
         <button type="button" className={buttonSecondary} onClick={onClose}>
           Cerrar
         </button>

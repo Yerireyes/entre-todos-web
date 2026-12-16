@@ -42,15 +42,35 @@ const NEXT_STEP: Partial<Record<ApiErrorCode, string>> = {
   already_member: 'Puedes verla en tus familias.',
 };
 
-function InvitePage() {
-  const [token] = useState(() => resolveInviteToken(window.location.hash, tabStorage()));
+/**
+ * Token de la invitación abierta. Abrir otro enlace estando ya en `/invitacion` solo cambia el
+ * fragmento y no recarga la página, así que también se escucha `hashchange`. En cuanto se lee
+ * (y queda guardado), se quita de la barra de direcciones y del historial.
+ */
+function useInviteToken(): string | null {
+  const [token, setToken] = useState(() => resolveInviteToken(window.location.hash, tabStorage()));
 
-  // El token ya está guardado: se quita de la barra de direcciones y del historial.
   useEffect(() => {
-    if (window.location.hash) {
-      window.history.replaceState(window.history.state, '', INVITE_PATH);
+    function stripHash() {
+      if (window.location.hash) {
+        window.history.replaceState(window.history.state, '', INVITE_PATH);
+      }
     }
+    function onHashChange() {
+      const next = resolveInviteToken(window.location.hash, tabStorage());
+      if (next) setToken(next);
+      stripHash();
+    }
+    stripHash();
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
+
+  return token;
+}
+
+function InvitePage() {
+  const token = useInviteToken();
 
   if (!token) {
     return (
@@ -59,7 +79,8 @@ function InvitePage() {
       </Notice>
     );
   }
-  return <InviteDetails token={token} />;
+  // Con `key`, otra invitación empieza de cero (sin el resultado de aceptar la anterior).
+  return <InviteDetails key={token} token={token} />;
 }
 
 function InviteDetails({ token }: { token: string }) {
