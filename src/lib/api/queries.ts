@@ -1,8 +1,9 @@
-import { queryOptions } from '@tanstack/react-query';
+import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
 import { getFamilyCatalog } from '../catalog/catalog';
 import { getFamily, listMyFamilies } from '../families/families';
 import { previewInvite } from '../families/invites';
 import { getCurrentPeriod } from '../periods/periods';
+import { listTaskLogs, type TaskLogFilters } from '../periods/task-logs';
 import { api, type HealthResponse } from './client';
 
 export const healthQuery = queryOptions({
@@ -50,6 +51,22 @@ export const currentPeriodQuery = (familyId: string) =>
   queryOptions({
     queryKey: ['families', 'period', familyId],
     queryFn: () => getCurrentPeriod(api, familyId),
+  });
+
+/** Historial de registros de una familia, paginado por cursor («Cargar más»). */
+export const taskLogsQuery = (familyId: string, filters: TaskLogFilters) =>
+  infiniteQueryOptions({
+    queryKey: ['families', 'task-logs', familyId, 'list', filters],
+    queryFn: ({ pageParam }) => listTaskLogs(api, familyId, filters, pageParam),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (page) => page.nextCursor ?? undefined,
+  });
+
+/** Registros por aprobar (hasta 100), para avisar a los adultos de que hay algo que revisar. */
+export const pendingTaskLogsQuery = (familyId: string) =>
+  queryOptions({
+    queryKey: ['families', 'task-logs', familyId, 'pending'],
+    queryFn: () => listTaskLogs(api, familyId, { status: 'pending' }, undefined, 100),
   });
 
 /** Vista previa de una invitación; un error de la API llega como resultado, no se reintenta. */
