@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/Yerireyes/entre-todos-web/compare/v0.4.0...v0.5.0) (2026-12-16)
+
+
+### Nuevas funcionalidades
+
+* **periods:** historial y revisión de los registros de tareas [FRT-PER-0012] ([#15](https://github.com/Yerireyes/entre-todos-web/issues/15)) ([8ba5c3d](https://github.com/Yerireyes/entre-todos-web/commit/8ba5c3d0466f2796fce97247219a9b1f3efabaa7))
+
 ## [0.4.0](https://github.com/Yerireyes/entre-todos-web/compare/v0.3.0...v0.4.0) (2026-12-16)
 
 
