@@ -1,5 +1,6 @@
 import { queryOptions } from '@tanstack/react-query';
 import { getFamily, listMyFamilies } from '../families/families';
+import { previewInvite } from '../families/invites';
 import { api, type HealthResponse } from './client';
 
 export const healthQuery = queryOptions({
@@ -33,4 +34,12 @@ export const familyQuery = (familyId: string) =>
   queryOptions({
     queryKey: ['families', 'detail', familyId],
     queryFn: () => getFamily(api, familyId),
+  });
+
+/** Vista previa de una invitación; un error de la API llega como resultado, no se reintenta. */
+export const invitePreviewQuery = (token: string) =>
+  queryOptions({
+    queryKey: ['invites', 'preview', token],
+    queryFn: () => previewInvite(api, token),
+    staleTime: 5 * 60 * 1000,
   });

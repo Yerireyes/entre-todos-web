@@ -11,9 +11,15 @@ import {
   updateMember,
   type CreateMemberInput,
   type FamilyMember,
-  type MemberResult,
   type UpdateMemberInput,
 } from '../lib/families/families';
+import {
+  canInvite,
+  createInvite,
+  formatInviteExpiry,
+  inviteLink,
+  type MemberInvite,
+} from '../lib/families/invites';
 import { FormAlert, SelectField, TextField } from './form';
 
 /** Tras cualquier cambio se recargan la familia y la lista de familias (el rol propio puede cambiar). */
@@ -27,7 +33,7 @@ function roleOptions(roles: readonly FamilyMember['role'][]) {
 }
 
 function failureOf(mutation: {
-  data?: MemberResult | undefined;
+  data?: { ok: true } | { ok: false; error: FormFailure } | undefined;
   isError: boolean;
 }): FormFailure | null {
   if (mutation.isError) {
@@ -43,15 +49,26 @@ const buttonSecondary =
 
 export function MemberCard({
   familyId,
+  familyName,
   member,
   canManage,
 }: {
   familyId: string;
+  familyName: string;
   member: FamilyMember;
   canManage: boolean;
 }) {
   const [editing, setEditing] = useState(false);
   const refresh = useRefreshFamilies();
+
+  const invite = useMutation({
+    mutationFn: () => createInvite(api, familyId, member.id),
+    onSuccess: async (result) => {
+      // Si ya tiene cuenta o se dio de baja en otra sesión, la ficha está desactualizada.
+      if (!result.ok && result.error.code !== 'not_family_admin') await refresh();
+    },
+  });
+  const inviteFailure = failureOf(invite);
 
   const toggleActive = useMutation({
     mutationFn: () => updateMember(api, familyId, member.id, { active: !member.active }),
@@ -92,8 +109,26 @@ export function MemberCard({
           </p>
         </div>
       </div>
+      {invite.data?.ok ? (
+        <InvitePanel
+          invite={invite.data.invite}
+          familyName={familyName}
+          memberName={member.displayName}
+          onClose={() => invite.reset()}
+        />
+      ) : null}
       {canManage ? (
         <div className="mt-3 flex flex-wrap justify-end gap-2">
+          {canInvite(member) && !invite.data?.ok ? (
+            <button
+              type="button"
+              className={buttonSecondary}
+              disabled={invite.isPending}
+              onClick={() => invite.mutate()}
+            >
+              {invite.isPending ? 'Generando…' : 'Invitar'}
+            </button>
+          ) : null}
           {member.active ? (
             <button type="button" className={buttonSecondary} onClick={() => setEditing(true)}>
               Editar
@@ -109,12 +144,90 @@ export function MemberCard({
           </button>
         </div>
       ) : null}
-      {failure ? (
+      {(failure ?? inviteFailure) ? (
         <div className="mt-3">
-          <FormAlert>{failure.message}</FormAlert>
+          <FormAlert>{(failure ?? inviteFailure)?.message}</FormAlert>
         </div>
       ) : null}
     </li>
+  );
+}
+
+/**
+ * Enlace de una invitación recién creada. El token no se puede volver a consultar: si se
+ * pierde, se genera otro (y el anterior deja de valer).
+ */
+function InvitePanel({
+  invite,
+  familyName,
+  memberName,
+  onClose,
+}: {
+  invite: MemberInvite;
+  familyName: string;
+  memberName: string;
+  onClose: () => void;
+}) {
+  const link = inviteLink(window.location.origin, invite.token);
+  const [copied, setCopied] = useState<boolean | null>(null);
+  const canShare = typeof navigator.share === 'function';
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  }
+
+  async function share() {
+    try {
+      await navigator.share({
+        title: 'Entre Todos',
+        text: `${memberName}, te invito a unirte a ${familyName} en Entre Todos.`,
+        url: link,
+      });
+    } catch {
+      // Cancelar el menú de compartir también lanza: no es un error que mostrar.
+    }
+  }
+
+  return (
+    <div className="mt-3 space-y-2 rounded-xl bg-brand-50 p-3">
+      <p className="text-sm font-semibold">
+        Envía este enlace a {memberName} para que entre con su propia cuenta.
+      </p>
+      <input
+        readOnly
+        value={link}
+        aria-label="Enlace de invitación"
+        onFocus={(event) => event.currentTarget.select()}
+        className="w-full rounded-lg border border-ink/15 bg-white px-2 py-1.5 font-mono text-xs"
+      />
+      <p className="text-xs text-ink/70">
+        Caduca el {formatInviteExpiry(invite.expiresAt)}. Solo se muestra ahora: si lo pierdes,
+        genera otro y el anterior dejará de valer.
+      </p>
+      {copied === false ? (
+        <p className="text-xs font-semibold text-coral">
+          No se pudo copiar: selecciona el enlace y cópialo a mano.
+        </p>
+      ) : null}
+      <div className="flex flex-wrap justify-end gap-2">
+        <button type="button" className={buttonSecondary} onClick={onClose}>
+          Cerrar
+        </button>
+        {canShare ? (
+          <button type="button" className={buttonSecondary} onClick={share}>
+            Compartir
+          </button>
+        ) : null}
+        <button type="button" className={buttonPrimary} onClick={copy}>
+          {copied ? 'Copiado ✓' : 'Copiar enlace'}
+        </button>
+      </div>
+    </div>
   );
 }
 
