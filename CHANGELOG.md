@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/Yerireyes/entre-todos-web/compare/v0.7.0...v0.8.0) (2026-12-16)
+
+
+### Nuevas funcionalidades
+
+* **periods:** bonos y descuentos de puntos [FRT-PER-0015] ([#21](https://github.com/Yerireyes/entre-todos-web/issues/21)) ([86715cf](https://github.com/Yerireyes/entre-todos-web/commit/86715cfc6300f94718d8ffd26b08cac7a73fce28))
+
 ## [0.7.0](https://github.com/Yerireyes/entre-todos-web/compare/v0.6.0...v0.7.0) (2026-12-16)
 
 
