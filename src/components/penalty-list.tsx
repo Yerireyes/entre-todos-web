@@ -1,6 +1,8 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link } from '@tanstack/react-router';
 import { useState, type FormEvent } from 'react';
 import { api } from '../lib/api/client';
+import { memberPendingPenaltiesQuery } from '../lib/api/queries';
 import type { Family } from '../lib/families/families';
 import {
   PENALTY_NOTE_MAX,
@@ -15,6 +17,7 @@ import {
   type PenaltyAssignment,
   type PenaltyResolution,
 } from '../lib/periods/penalties';
+import { myMember } from '../lib/periods/periods';
 import { formatLogDate } from '../lib/periods/task-logs';
 import { FormAlert, TextField, buttonSecondary } from './form';
 
@@ -169,5 +172,55 @@ export function PenaltyItem({
         </div>
       ) : null}
     </li>
+  );
+}
+
+/**
+ * Las penitencias por cumplir del usuario, para la página de la familia. Si no tiene ninguna
+ * (o aún no cargan) no se muestra nada.
+ */
+export function MyPendingPenalties({ family }: { family: Family }) {
+  const me = myMember(family);
+  const pending = useQuery({
+    ...memberPendingPenaltiesQuery(family.id, me?.id ?? ''),
+    enabled: me !== undefined,
+  });
+  const items = pending.data?.items ?? [];
+  if (items.length === 0) return null;
+  const more = pending.data?.nextCursor ? '+' : '';
+
+  return (
+    <section className="rounded-3xl bg-white p-5 shadow-sm sm:p-6">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 className="text-lg font-bold">Tus penitencias pendientes</h2>
+        <Link
+          to="/familias/$familyId/penitencias"
+          params={{ familyId: family.id }}
+          search={{ status: 'pending', memberId: me?.id }}
+          className="text-sm font-bold text-brand-700 hover:underline"
+        >
+          Ver penitencias
+        </Link>
+      </div>
+      <p className="mt-1 text-sm text-ink/70">
+        {items.length === 1 && !more
+          ? 'Te toca 1. Cuando la cumplas, un adulto la marcará como cumplida.'
+          : `Te tocan ${items.length}${more}. Cuando las cumplas, un adulto las marcará como cumplidas.`}
+      </p>
+      <ul className="mt-3 space-y-2">
+        {items.map((assignment) => {
+          const origin = penaltyOrigin(assignment, family.timezone);
+          return (
+            <li key={assignment.id} className="rounded-xl bg-sun/15 px-3 py-2">
+              <p className="font-semibold">{assignment.penalty.name}</p>
+              {assignment.penalty.description ? (
+                <p className="text-sm text-ink/70">{assignment.penalty.description}</p>
+              ) : null}
+              {origin ? <p className="mt-0.5 text-xs text-ink/60">{origin}</p> : null}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
