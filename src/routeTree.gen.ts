@@ -19,6 +19,7 @@ import { Route as AppFamiliasFamilyIdRouteRouteImport } from './routes/_app/fami
 import { Route as AppFamiliasNuevaRouteImport } from './routes/_app/familias/nueva'
 import { Route as AppFamiliasFamilyIdIndexRouteImport } from './routes/_app/familias/$familyId/index'
 import { Route as AppFamiliasFamilyIdCatalogoRouteImport } from './routes/_app/familias/$familyId/catalogo'
+import { Route as AppFamiliasFamilyIdRegistrosRouteImport } from './routes/_app/familias/$familyId/registros'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -72,6 +73,12 @@ const AppFamiliasFamilyIdCatalogoRoute =
     path: '/catalogo',
     getParentRoute: () => AppFamiliasFamilyIdRouteRoute,
   } as any)
+const AppFamiliasFamilyIdRegistrosRoute =
+  AppFamiliasFamilyIdRegistrosRouteImport.update({
+    id: '/registros',
+    path: '/registros',
+    getParentRoute: () => AppFamiliasFamilyIdRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -82,6 +89,7 @@ export interface FileRoutesByFullPath {
   '/familias/$familyId': typeof AppFamiliasFamilyIdRouteRouteWithChildren
   '/familias/nueva': typeof AppFamiliasNuevaRoute
   '/familias/$familyId/catalogo': typeof AppFamiliasFamilyIdCatalogoRoute
+  '/familias/$familyId/registros': typeof AppFamiliasFamilyIdRegistrosRoute
   '/familias/$familyId/': typeof AppFamiliasFamilyIdIndexRoute
 }
 export interface FileRoutesByTo {
@@ -92,6 +100,7 @@ export interface FileRoutesByTo {
   '/inicio': typeof AppInicioRoute
   '/familias/nueva': typeof AppFamiliasNuevaRoute
   '/familias/$familyId/catalogo': typeof AppFamiliasFamilyIdCatalogoRoute
+  '/familias/$familyId/registros': typeof AppFamiliasFamilyIdRegistrosRoute
   '/familias/$familyId': typeof AppFamiliasFamilyIdIndexRoute
 }
 export interface FileRoutesById {
@@ -105,6 +114,7 @@ export interface FileRoutesById {
   '/_app/familias/$familyId': typeof AppFamiliasFamilyIdRouteRouteWithChildren
   '/_app/familias/nueva': typeof AppFamiliasNuevaRoute
   '/_app/familias/$familyId/catalogo': typeof AppFamiliasFamilyIdCatalogoRoute
+  '/_app/familias/$familyId/registros': typeof AppFamiliasFamilyIdRegistrosRoute
   '/_app/familias/$familyId/': typeof AppFamiliasFamilyIdIndexRoute
 }
 export interface FileRouteTypes {
@@ -118,6 +128,7 @@ export interface FileRouteTypes {
     | '/familias/$familyId'
     | '/familias/nueva'
     | '/familias/$familyId/catalogo'
+    | '/familias/$familyId/registros'
     | '/familias/$familyId/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -128,6 +139,7 @@ export interface FileRouteTypes {
     | '/inicio'
     | '/familias/nueva'
     | '/familias/$familyId/catalogo'
+    | '/familias/$familyId/registros'
     | '/familias/$familyId'
   id:
     | '__root__'
@@ -140,6 +152,7 @@ export interface FileRouteTypes {
     | '/_app/familias/$familyId'
     | '/_app/familias/nueva'
     | '/_app/familias/$familyId/catalogo'
+    | '/_app/familias/$familyId/registros'
     | '/_app/familias/$familyId/'
   fileRoutesById: FileRoutesById
 }
@@ -223,17 +236,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppFamiliasFamilyIdCatalogoRouteImport
       parentRoute: typeof AppFamiliasFamilyIdRouteRoute
     }
+    '/_app/familias/$familyId/registros': {
+      id: '/_app/familias/$familyId/registros'
+      path: '/registros'
+      fullPath: '/familias/$familyId/registros'
+      preLoaderRoute: typeof AppFamiliasFamilyIdRegistrosRouteImport
+      parentRoute: typeof AppFamiliasFamilyIdRouteRoute
+    }
   }
 }
 
 interface AppFamiliasFamilyIdRouteRouteChildren {
   AppFamiliasFamilyIdCatalogoRoute: typeof AppFamiliasFamilyIdCatalogoRoute
+  AppFamiliasFamilyIdRegistrosRoute: typeof AppFamiliasFamilyIdRegistrosRoute
   AppFamiliasFamilyIdIndexRoute: typeof AppFamiliasFamilyIdIndexRoute
 }
 
 const AppFamiliasFamilyIdRouteRouteChildren: AppFamiliasFamilyIdRouteRouteChildren =
   {
     AppFamiliasFamilyIdCatalogoRoute: AppFamiliasFamilyIdCatalogoRoute,
+    AppFamiliasFamilyIdRegistrosRoute: AppFamiliasFamilyIdRegistrosRoute,
     AppFamiliasFamilyIdIndexRoute: AppFamiliasFamilyIdIndexRoute,
   }
 
