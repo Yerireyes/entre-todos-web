@@ -100,7 +100,14 @@ export function PeriodSection({ family }: { family: Family }) {
   );
 }
 
-function ProgressRow({ member, progress }: { member: FamilyMember; progress: MemberProgress }) {
+/** Puntos de un miembro frente a su meta en el periodo en curso, con su barra. */
+export function ProgressRow({
+  member,
+  progress,
+}: {
+  member: FamilyMember;
+  progress: MemberProgress;
+}) {
   // Sin meta (0) la API la da por cumplida; aquí se muestran solo los puntos, sin barra.
   const hasTarget = progress.targetPoints > 0;
   const bar = progressBar(progress);

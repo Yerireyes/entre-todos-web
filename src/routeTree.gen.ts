@@ -19,6 +19,7 @@ import { Route as AppFamiliasFamilyIdRouteRouteImport } from './routes/_app/fami
 import { Route as AppFamiliasNuevaRouteImport } from './routes/_app/familias/nueva'
 import { Route as AppFamiliasFamilyIdIndexRouteImport } from './routes/_app/familias/$familyId/index'
 import { Route as AppFamiliasFamilyIdCatalogoRouteImport } from './routes/_app/familias/$familyId/catalogo'
+import { Route as AppFamiliasFamilyIdHistorialRouteImport } from './routes/_app/familias/$familyId/historial'
 import { Route as AppFamiliasFamilyIdPenitenciasRouteImport } from './routes/_app/familias/$familyId/penitencias'
 import { Route as AppFamiliasFamilyIdRegistrosRouteImport } from './routes/_app/familias/$familyId/registros'
 
@@ -74,6 +75,12 @@ const AppFamiliasFamilyIdCatalogoRoute =
     path: '/catalogo',
     getParentRoute: () => AppFamiliasFamilyIdRouteRoute,
   } as any)
+const AppFamiliasFamilyIdHistorialRoute =
+  AppFamiliasFamilyIdHistorialRouteImport.update({
+    id: '/historial',
+    path: '/historial',
+    getParentRoute: () => AppFamiliasFamilyIdRouteRoute,
+  } as any)
 const AppFamiliasFamilyIdPenitenciasRoute =
   AppFamiliasFamilyIdPenitenciasRouteImport.update({
     id: '/penitencias',
@@ -96,6 +103,7 @@ export interface FileRoutesByFullPath {
   '/familias/$familyId': typeof AppFamiliasFamilyIdRouteRouteWithChildren
   '/familias/nueva': typeof AppFamiliasNuevaRoute
   '/familias/$familyId/catalogo': typeof AppFamiliasFamilyIdCatalogoRoute
+  '/familias/$familyId/historial': typeof AppFamiliasFamilyIdHistorialRoute
   '/familias/$familyId/penitencias': typeof AppFamiliasFamilyIdPenitenciasRoute
   '/familias/$familyId/registros': typeof AppFamiliasFamilyIdRegistrosRoute
   '/familias/$familyId/': typeof AppFamiliasFamilyIdIndexRoute
@@ -108,6 +116,7 @@ export interface FileRoutesByTo {
   '/inicio': typeof AppInicioRoute
   '/familias/nueva': typeof AppFamiliasNuevaRoute
   '/familias/$familyId/catalogo': typeof AppFamiliasFamilyIdCatalogoRoute
+  '/familias/$familyId/historial': typeof AppFamiliasFamilyIdHistorialRoute
   '/familias/$familyId/penitencias': typeof AppFamiliasFamilyIdPenitenciasRoute
   '/familias/$familyId/registros': typeof AppFamiliasFamilyIdRegistrosRoute
   '/familias/$familyId': typeof AppFamiliasFamilyIdIndexRoute
@@ -123,6 +132,7 @@ export interface FileRoutesById {
   '/_app/familias/$familyId': typeof AppFamiliasFamilyIdRouteRouteWithChildren
   '/_app/familias/nueva': typeof AppFamiliasNuevaRoute
   '/_app/familias/$familyId/catalogo': typeof AppFamiliasFamilyIdCatalogoRoute
+  '/_app/familias/$familyId/historial': typeof AppFamiliasFamilyIdHistorialRoute
   '/_app/familias/$familyId/penitencias': typeof AppFamiliasFamilyIdPenitenciasRoute
   '/_app/familias/$familyId/registros': typeof AppFamiliasFamilyIdRegistrosRoute
   '/_app/familias/$familyId/': typeof AppFamiliasFamilyIdIndexRoute
@@ -138,6 +148,7 @@ export interface FileRouteTypes {
     | '/familias/$familyId'
     | '/familias/nueva'
     | '/familias/$familyId/catalogo'
+    | '/familias/$familyId/historial'
     | '/familias/$familyId/penitencias'
     | '/familias/$familyId/registros'
     | '/familias/$familyId/'
@@ -150,6 +161,7 @@ export interface FileRouteTypes {
     | '/inicio'
     | '/familias/nueva'
     | '/familias/$familyId/catalogo'
+    | '/familias/$familyId/historial'
     | '/familias/$familyId/penitencias'
     | '/familias/$familyId/registros'
     | '/familias/$familyId'
@@ -164,6 +176,7 @@ export interface FileRouteTypes {
     | '/_app/familias/$familyId'
     | '/_app/familias/nueva'
     | '/_app/familias/$familyId/catalogo'
+    | '/_app/familias/$familyId/historial'
     | '/_app/familias/$familyId/penitencias'
     | '/_app/familias/$familyId/registros'
     | '/_app/familias/$familyId/'
@@ -249,6 +262,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppFamiliasFamilyIdCatalogoRouteImport
       parentRoute: typeof AppFamiliasFamilyIdRouteRoute
     }
+    '/_app/familias/$familyId/historial': {
+      id: '/_app/familias/$familyId/historial'
+      path: '/historial'
+      fullPath: '/familias/$familyId/historial'
+      preLoaderRoute: typeof AppFamiliasFamilyIdHistorialRouteImport
+      parentRoute: typeof AppFamiliasFamilyIdRouteRoute
+    }
     '/_app/familias/$familyId/penitencias': {
       id: '/_app/familias/$familyId/penitencias'
       path: '/penitencias'
@@ -268,6 +288,7 @@ declare module '@tanstack/react-router' {
 
 interface AppFamiliasFamilyIdRouteRouteChildren {
   AppFamiliasFamilyIdCatalogoRoute: typeof AppFamiliasFamilyIdCatalogoRoute
+  AppFamiliasFamilyIdHistorialRoute: typeof AppFamiliasFamilyIdHistorialRoute
   AppFamiliasFamilyIdPenitenciasRoute: typeof AppFamiliasFamilyIdPenitenciasRoute
   AppFamiliasFamilyIdRegistrosRoute: typeof AppFamiliasFamilyIdRegistrosRoute
   AppFamiliasFamilyIdIndexRoute: typeof AppFamiliasFamilyIdIndexRoute
@@ -276,6 +297,7 @@ interface AppFamiliasFamilyIdRouteRouteChildren {
 const AppFamiliasFamilyIdRouteRouteChildren: AppFamiliasFamilyIdRouteRouteChildren =
   {
     AppFamiliasFamilyIdCatalogoRoute: AppFamiliasFamilyIdCatalogoRoute,
+    AppFamiliasFamilyIdHistorialRoute: AppFamiliasFamilyIdHistorialRoute,
     AppFamiliasFamilyIdPenitenciasRoute: AppFamiliasFamilyIdPenitenciasRoute,
     AppFamiliasFamilyIdRegistrosRoute: AppFamiliasFamilyIdRegistrosRoute,
     AppFamiliasFamilyIdIndexRoute: AppFamiliasFamilyIdIndexRoute,
