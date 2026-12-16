@@ -77,6 +77,13 @@ export function MemberCard({
   });
   const failure = failureOf(toggleActive);
 
+  // El error de una acción se borra al empezar otra (o al cerrarlo): si no, se quedaba a la
+  // vista hasta recargar. Un enlace de invitación ya generado se conserva.
+  function clearErrors() {
+    if (invite.isError || invite.data?.ok === false) invite.reset();
+    toggleActive.reset();
+  }
+
   if (editing) {
     return (
       <li className="rounded-2xl bg-white p-4 shadow-sm">
@@ -122,13 +129,23 @@ export function MemberCard({
               type="button"
               className={buttonSecondary}
               disabled={invite.isPending}
-              onClick={() => invite.mutate()}
+              onClick={() => {
+                clearErrors();
+                invite.mutate();
+              }}
             >
               {invite.isPending ? 'Generando…' : 'Invitar'}
             </button>
           ) : null}
           {member.active ? (
-            <button type="button" className={buttonSecondary} onClick={() => setEditing(true)}>
+            <button
+              type="button"
+              className={buttonSecondary}
+              onClick={() => {
+                clearErrors();
+                setEditing(true);
+              }}
+            >
               Editar
             </button>
           ) : null}
@@ -136,15 +153,27 @@ export function MemberCard({
             type="button"
             className={buttonSecondary}
             disabled={toggleActive.isPending}
-            onClick={() => toggleActive.mutate()}
+            onClick={() => {
+              clearErrors();
+              toggleActive.mutate();
+            }}
           >
             {member.active ? 'Dar de baja' : 'Reactivar'}
           </button>
         </div>
       ) : null}
       {(failure ?? inviteFailure) ? (
-        <div className="mt-3">
+        <div className="mt-3 space-y-1">
           <FormAlert>{(failure ?? inviteFailure)?.message}</FormAlert>
+          <div className="text-right">
+            <button
+              type="button"
+              className="text-xs font-bold text-ink/60 hover:underline"
+              onClick={clearErrors}
+            >
+              Cerrar aviso
+            </button>
+          </div>
         </div>
       ) : null}
     </li>
