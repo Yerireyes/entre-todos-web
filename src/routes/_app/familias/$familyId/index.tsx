@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { Link, createFileRoute } from '@tanstack/react-router';
 import { AddMemberForm, MemberCard } from '../../../../components/family-members';
+import { PeriodSection } from '../../../../components/period-progress';
 import { familyQuery } from '../../../../lib/api/queries';
 import { PERIOD_LABELS, WEEKDAY_LABELS, isFamilyAdmin } from '../../../../lib/families/families';
 
@@ -50,6 +51,8 @@ function FamilyPage() {
           Catálogo de tareas →
         </Link>
       </section>
+
+      <PeriodSection family={family} />
 
       <section>
         <h2 className="text-lg font-bold">Miembros</h2>
