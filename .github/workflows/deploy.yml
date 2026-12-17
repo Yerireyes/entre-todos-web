@@ -1,0 +1,100 @@
+name: Despliegue
+
+# Producción solo cambia al publicar un release (lo crea release-please al fusionar su PR), o a
+# mano desde Actions para repetir uno. Nunca con un push a main.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release que se despliega (vX.Y.Z). Vacío = el último publicado.
+        required: false
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Desplegar en Vercel
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.WEB_URL }}
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      WEB_URL: ${{ vars.WEB_URL }}
+    steps:
+      - name: Elegir el release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          tag="${RELEASE_TAG:-$INPUT_TAG}"
+          if [ -z "$tag" ]; then
+            tag=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+          fi
+          if ! [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Tag no válido: '$tag' (se espera vX.Y.Z)"
+            exit 1
+          fi
+          for name in VERCEL_ORG_ID VERCEL_PROJECT_ID VERCEL_TOKEN WEB_URL; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Falta $name en los secretos o variables del repositorio"
+              exit 1
+            fi
+          done
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ steps.release.outputs.tag }}
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      # Sin install aquí: lo hace `vercel build` con el installCommand de vercel.json.
+
+      - name: Construir
+        run: |
+          pnpm dlx vercel@69 pull --yes --environment=production --token="$VERCEL_TOKEN"
+          pnpm dlx vercel@69 build --prod --token="$VERCEL_TOKEN"
+
+      - name: Desplegar
+        run: pnpm dlx vercel@69 deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+
+      # Un 200 no basta: el despliegue anterior sigue respondiendo. Se espera a que el dominio de
+      # producción anuncie la versión del release.
+      - name: Smoke test
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          base="${WEB_URL%/}"
+          for attempt in $(seq 1 30); do
+            served=$(curl -fsS "$base/version.json" | jq -r .version || true)
+            if [ "$served" = "$VERSION" ]; then
+              echo "Producción sirve la $VERSION."
+              break
+            fi
+            echo "Intento $attempt: sirve '${served:-nada}', se espera $VERSION."
+            if [ "$attempt" = 30 ]; then
+              echo "::error::Producción no llegó a la $VERSION"
+              exit 1
+            fi
+            sleep 10
+          done
+          # Una ruta de la SPA se resuelve en index.html.
+          curl -fsS "$base/familias/comprobacion" | grep -q '<div id="root">'
+          # El reenvío de vercel.json llega a la API (puede tardar si estaba dormida).
+          curl -fsS --retry 5 --retry-delay 10 --retry-all-errors "$base/api/v1/health" > /dev/null
+          echo "El reenvío a la API responde."

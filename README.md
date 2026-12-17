@@ -54,6 +54,22 @@ pnpm dev       # http://localhost:5173  (reenvía /api a http://localhost:3000)
 pnpm test      # tests de la sesión (Vitest)
 ```
 
+## Despliegue
+
+Producción está en **Vercel** y solo cambia al publicar un release: `deploy.yml` se lanza con `release: published` (o a mano desde Actions, con un tag). Despliega el código de ese tag con la Vercel CLI. El despliegue automático de Vercel desde Git está desactivado en `vercel.json` (`git.deploymentEnabled: false`), aunque el proyecto esté conectado al repositorio.
+
+- El navegador llama a `/api` de su mismo dominio y Vercel lo reenvía a la API (el `rewrite` de `vercel.json`), porque la cookie del refresh token es `SameSite=strict`. Por eso `VITE_API_URL` se queda vacía. Si la API cambia de dominio, se cambia ese `rewrite` en un PR.
+- El smoke test espera a que `/version.json` del dominio de producción diga la versión del release, y comprueba que una ruta de la SPA devuelve `index.html` y que `GET /api/v1/health` responde a través del reenvío.
+
+Configuración del repositorio (_Settings → Secrets and variables → Actions_):
+
+| Nombre              | Tipo     | Qué es                                                         |
+| ------------------- | -------- | -------------------------------------------------------------- |
+| `VERCEL_TOKEN`      | Secreto  | Token de la cuenta de Vercel                                   |
+| `VERCEL_ORG_ID`     | Secreto  | _Team ID_ de la cuenta (_Settings → General_ del equipo)       |
+| `VERCEL_PROJECT_ID` | Secreto  | _Project ID_ (_Settings → General_ del proyecto)               |
+| `WEB_URL`           | Variable | Dominio de producción, p. ej. `https://entre-todos.vercel.app` |
+
 ## Contribuir y versiones
 
 Ramas por historia, PRs con squash y versiones automáticas con release-please: ver [CONTRIBUTING.md](CONTRIBUTING.md).
