@@ -1,11 +1,32 @@
 import tailwindcss from '@tailwindcss/vite';
 import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { readFileSync } from 'node:fs';
+import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+
+/**
+ * Publica `/version.json` con la versión de package.json (la que escribe release-please). El
+ * smoke test del despliegue lo consulta hasta ver la versión nueva.
+ */
+function versionFile(): Plugin {
+  return {
+    name: 'entre-todos:version-file',
+    apply: 'build',
+    generateBundle() {
+      const { version } = JSON.parse(readFileSync('package.json', 'utf8')) as { version: string };
+      this.emitFile({
+        type: 'asset',
+        fileName: 'version.json',
+        source: `${JSON.stringify({ version })}\n`,
+      });
+    },
+  };
+}
 
 export default defineConfig({
   plugins: [
+    versionFile(),
     // Debe ir antes de react(): genera src/routeTree.gen.ts a partir de src/routes/.
     tanstackRouter({ target: 'react', autoCodeSplitting: true }),
     react(),
