@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.0](https://github.com/Yerireyes/entre-todos-web/compare/v0.9.1...v0.10.0) (2026-12-17)
+
+
+### Nuevas funcionalidades
+
+* **deploy:** publicar la web en vercel al publicar un release [FRT-DEP-0020] ([#29](https://github.com/Yerireyes/entre-todos-web/issues/29)) ([5b28896](https://github.com/Yerireyes/entre-todos-web/commit/5b288964a0957b8965948d265a5ee59540775e7d))
+
 ## [0.9.1](https://github.com/Yerireyes/entre-todos-web/compare/v0.9.0...v0.9.1) (2026-12-16)
 
 
