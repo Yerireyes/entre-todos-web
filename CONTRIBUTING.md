@@ -8,7 +8,7 @@ Cada cambio va en una rama por historia, entra a `main` con un PR fusionado con 
 4. La CI valida lint, formato, tipos, tests, build, nombre de rama y título del PR.
 5. Con la CI en verde y la aprobación del dueño, el PR se fusiona con squash: queda un solo commit en `main`.
 6. release-please acumula esos commits en un PR de release con la versión siguiente y el `CHANGELOG.md`.
-7. Al fusionar el PR de release se crean el tag `vX.Y.Z` y el GitHub Release.
+7. Al fusionar el PR de release se crean el tag `vX.Y.Z` y el GitHub Release, y eso despliega la web en producción (ver «Despliegue» en el README).
 
 ## Ramas
 

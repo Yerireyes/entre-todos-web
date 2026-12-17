@@ -1,5 +1,7 @@
 node_modules/
 dist/
+# Lo crea la Vercel CLI (vercel pull / vercel link).
+.vercel/
 dev-dist/
 coverage/
 .tanstack/
