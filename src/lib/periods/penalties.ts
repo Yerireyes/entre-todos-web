@@ -1,5 +1,5 @@
 import type { Client } from 'openapi-fetch';
-import { toFormFailure, type FormFailure } from '../api/errors';
+import { ApiResponseError, toFormFailure, type FormFailure } from '../api/errors';
 import type { components, paths } from '../api/schema';
 import type { Family, FamilyMember } from '../families/families';
 import { formatPeriod, myMember } from './periods';
@@ -54,7 +54,7 @@ export async function listPenalties(
   const { data, response } = await client.GET('/api/v1/families/{familyId}/penalty-assignments', {
     params: { path: { familyId }, query },
   });
-  if (!data) throw new Error(`API respondió ${response.status}`);
+  if (!data) throw new ApiResponseError(response.status);
   return data;
 }
 

@@ -1,5 +1,6 @@
 import type { Client } from 'openapi-fetch';
 import type { components, paths } from '../api/schema';
+import { ApiResponseError } from '../api/errors';
 import type { FamilyMember } from '../families/families';
 
 type Schemas = components['schemas'];
@@ -26,7 +27,7 @@ export async function listClosedPeriods(
   const { data, response } = await client.GET('/api/v1/families/{familyId}/periods', {
     params: { path: { familyId }, query },
   });
-  if (!data) throw new Error(`API respondió ${response.status}`);
+  if (!data) throw new ApiResponseError(response.status);
   return data;
 }
 
