@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { Link, createFileRoute } from '@tanstack/react-router';
 import { AddMemberForm, MemberCard } from '../../../../components/family-members';
+import { PendingChangeNotice } from '../../../../components/family-settings';
 import { MyPendingPenalties } from '../../../../components/penalty-list';
 import { PeriodSection } from '../../../../components/period-progress';
 import { familyQuery } from '../../../../lib/api/queries';
@@ -47,6 +48,9 @@ function FamilyPage() {
             }
           />
         </dl>
+        <div className="mt-4">
+          <PendingChangeNotice family={family} canCancel={false} tone="dark" />
+        </div>
         <div className="mt-6 flex flex-wrap gap-2">
           <Link
             to="/familias/$familyId/catalogo"
@@ -69,6 +73,15 @@ function FamilyPage() {
           >
             Historial →
           </Link>
+          {canManage ? (
+            <Link
+              to="/familias/$familyId/ajustes"
+              params={{ familyId: family.id }}
+              className={heroLink}
+            >
+              Ajustes →
+            </Link>
+          ) : null}
         </div>
       </section>
 

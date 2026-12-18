@@ -18,6 +18,7 @@ import { Route as AppInicioRouteImport } from './routes/_app/inicio'
 import { Route as AppFamiliasFamilyIdRouteRouteImport } from './routes/_app/familias/$familyId/route'
 import { Route as AppFamiliasNuevaRouteImport } from './routes/_app/familias/nueva'
 import { Route as AppFamiliasFamilyIdIndexRouteImport } from './routes/_app/familias/$familyId/index'
+import { Route as AppFamiliasFamilyIdAjustesRouteImport } from './routes/_app/familias/$familyId/ajustes'
 import { Route as AppFamiliasFamilyIdCatalogoRouteImport } from './routes/_app/familias/$familyId/catalogo'
 import { Route as AppFamiliasFamilyIdHistorialRouteImport } from './routes/_app/familias/$familyId/historial'
 import { Route as AppFamiliasFamilyIdPenitenciasRouteImport } from './routes/_app/familias/$familyId/penitencias'
@@ -70,6 +71,12 @@ const AppFamiliasFamilyIdIndexRoute =
     path: '/',
     getParentRoute: () => AppFamiliasFamilyIdRouteRoute,
   } as any)
+const AppFamiliasFamilyIdAjustesRoute =
+  AppFamiliasFamilyIdAjustesRouteImport.update({
+    id: '/ajustes',
+    path: '/ajustes',
+    getParentRoute: () => AppFamiliasFamilyIdRouteRoute,
+  } as any)
 const AppFamiliasFamilyIdCatalogoRoute =
   AppFamiliasFamilyIdCatalogoRouteImport.update({
     id: '/catalogo',
@@ -109,6 +116,7 @@ export interface FileRoutesByFullPath {
   '/inicio': typeof AppInicioRoute
   '/familias/$familyId': typeof AppFamiliasFamilyIdRouteRouteWithChildren
   '/familias/nueva': typeof AppFamiliasNuevaRoute
+  '/familias/$familyId/ajustes': typeof AppFamiliasFamilyIdAjustesRoute
   '/familias/$familyId/catalogo': typeof AppFamiliasFamilyIdCatalogoRoute
   '/familias/$familyId/historial': typeof AppFamiliasFamilyIdHistorialRoute
   '/familias/$familyId/penitencias': typeof AppFamiliasFamilyIdPenitenciasRoute
@@ -123,6 +131,7 @@ export interface FileRoutesByTo {
   '/registro': typeof RegistroRoute
   '/inicio': typeof AppInicioRoute
   '/familias/nueva': typeof AppFamiliasNuevaRoute
+  '/familias/$familyId/ajustes': typeof AppFamiliasFamilyIdAjustesRoute
   '/familias/$familyId/catalogo': typeof AppFamiliasFamilyIdCatalogoRoute
   '/familias/$familyId/historial': typeof AppFamiliasFamilyIdHistorialRoute
   '/familias/$familyId/penitencias': typeof AppFamiliasFamilyIdPenitenciasRoute
@@ -140,6 +149,7 @@ export interface FileRoutesById {
   '/_app/inicio': typeof AppInicioRoute
   '/_app/familias/$familyId': typeof AppFamiliasFamilyIdRouteRouteWithChildren
   '/_app/familias/nueva': typeof AppFamiliasNuevaRoute
+  '/_app/familias/$familyId/ajustes': typeof AppFamiliasFamilyIdAjustesRoute
   '/_app/familias/$familyId/catalogo': typeof AppFamiliasFamilyIdCatalogoRoute
   '/_app/familias/$familyId/historial': typeof AppFamiliasFamilyIdHistorialRoute
   '/_app/familias/$familyId/penitencias': typeof AppFamiliasFamilyIdPenitenciasRoute
@@ -157,6 +167,7 @@ export interface FileRouteTypes {
     | '/inicio'
     | '/familias/$familyId'
     | '/familias/nueva'
+    | '/familias/$familyId/ajustes'
     | '/familias/$familyId/catalogo'
     | '/familias/$familyId/historial'
     | '/familias/$familyId/penitencias'
@@ -171,6 +182,7 @@ export interface FileRouteTypes {
     | '/registro'
     | '/inicio'
     | '/familias/nueva'
+    | '/familias/$familyId/ajustes'
     | '/familias/$familyId/catalogo'
     | '/familias/$familyId/historial'
     | '/familias/$familyId/penitencias'
@@ -187,6 +199,7 @@ export interface FileRouteTypes {
     | '/_app/inicio'
     | '/_app/familias/$familyId'
     | '/_app/familias/nueva'
+    | '/_app/familias/$familyId/ajustes'
     | '/_app/familias/$familyId/catalogo'
     | '/_app/familias/$familyId/historial'
     | '/_app/familias/$familyId/penitencias'
@@ -268,6 +281,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppFamiliasFamilyIdIndexRouteImport
       parentRoute: typeof AppFamiliasFamilyIdRouteRoute
     }
+    '/_app/familias/$familyId/ajustes': {
+      id: '/_app/familias/$familyId/ajustes'
+      path: '/ajustes'
+      fullPath: '/familias/$familyId/ajustes'
+      preLoaderRoute: typeof AppFamiliasFamilyIdAjustesRouteImport
+      parentRoute: typeof AppFamiliasFamilyIdRouteRoute
+    }
     '/_app/familias/$familyId/catalogo': {
       id: '/_app/familias/$familyId/catalogo'
       path: '/catalogo'
@@ -307,6 +327,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppFamiliasFamilyIdRouteRouteChildren {
+  AppFamiliasFamilyIdAjustesRoute: typeof AppFamiliasFamilyIdAjustesRoute
   AppFamiliasFamilyIdCatalogoRoute: typeof AppFamiliasFamilyIdCatalogoRoute
   AppFamiliasFamilyIdHistorialRoute: typeof AppFamiliasFamilyIdHistorialRoute
   AppFamiliasFamilyIdPenitenciasRoute: typeof AppFamiliasFamilyIdPenitenciasRoute
@@ -317,6 +338,7 @@ interface AppFamiliasFamilyIdRouteRouteChildren {
 
 const AppFamiliasFamilyIdRouteRouteChildren: AppFamiliasFamilyIdRouteRouteChildren =
   {
+    AppFamiliasFamilyIdAjustesRoute: AppFamiliasFamilyIdAjustesRoute,
     AppFamiliasFamilyIdCatalogoRoute: AppFamiliasFamilyIdCatalogoRoute,
     AppFamiliasFamilyIdHistorialRoute: AppFamiliasFamilyIdHistorialRoute,
     AppFamiliasFamilyIdPenitenciasRoute: AppFamiliasFamilyIdPenitenciasRoute,
