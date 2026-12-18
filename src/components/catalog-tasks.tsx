@@ -16,7 +16,14 @@ import {
   type TaskResult,
   type UpdateTaskInput,
 } from '../lib/catalog/catalog';
-import { FormAlert, SelectField, TextField, buttonPrimary, buttonSecondary } from './form';
+import {
+  FormAlert,
+  SelectField,
+  TextField,
+  buttonPrimary,
+  buttonSecondary,
+  buttonSmall,
+} from './form';
 
 /**
  * Tras guardar una tarea, la pone en su sitio en el catálogo en caché sin pedirlo de nuevo.
@@ -42,10 +49,6 @@ function failureOf(mutation: { data?: TaskResult | undefined; isError: boolean }
   }
   return mutation.data?.ok === false ? mutation.data.error : null;
 }
-
-/** Botón de acción de una fila de la lista: más pequeño que los de un formulario. */
-const buttonSmall =
-  'rounded-lg px-2.5 py-1 text-xs font-bold text-ink/70 transition hover:bg-ink/5 disabled:opacity-60';
 
 function formatMinutes(minutes: number): string {
   if (minutes < 60) return `${minutes} min`;

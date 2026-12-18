@@ -4,6 +4,7 @@ import { getFamily, listMyFamilies } from '../families/families';
 import { previewInvite } from '../families/invites';
 import { listClosedPeriods } from '../periods/closed-periods';
 import { listPenalties, type PenaltyFilters } from '../periods/penalties';
+import { listPenaltyCatalog, listPenaltyRules } from '../periods/penalty-rules';
 import { getCurrentPeriod } from '../periods/periods';
 import { listPointAdjustments, type PointAdjustmentFilters } from '../periods/point-adjustments';
 import { listTaskLogs, type TaskLogFilters } from '../periods/task-logs';
@@ -96,6 +97,20 @@ export const memberPendingPenaltiesQuery = (familyId: string, memberId: string) 
   queryOptions({
     queryKey: ['families', 'penalties', familyId, 'pending', memberId],
     queryFn: () => listPenalties(api, familyId, { status: 'pending', memberId }, undefined, 100),
+  });
+
+/** Catálogo de penitencias de una familia (activas e inactivas). */
+export const penaltyCatalogQuery = (familyId: string) =>
+  queryOptions({
+    queryKey: ['families', 'penalty-catalog', familyId],
+    queryFn: () => listPenaltyCatalog(api, familyId),
+  });
+
+/** Reglas que deciden cuándo toca una penitencia. */
+export const penaltyRulesQuery = (familyId: string) =>
+  queryOptions({
+    queryKey: ['families', 'penalty-rules', familyId],
+    queryFn: () => listPenaltyRules(api, familyId),
   });
 
 /** Bonos y descuentos de una familia, paginados por cursor («Cargar más»). */

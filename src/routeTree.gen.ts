@@ -24,6 +24,7 @@ import { Route as AppFamiliasFamilyIdHistorialRouteImport } from './routes/_app/
 import { Route as AppFamiliasFamilyIdPenitenciasRouteImport } from './routes/_app/familias/$familyId/penitencias'
 import { Route as AppFamiliasFamilyIdPuntosRouteImport } from './routes/_app/familias/$familyId/puntos'
 import { Route as AppFamiliasFamilyIdRegistrosRouteImport } from './routes/_app/familias/$familyId/registros'
+import { Route as AppFamiliasFamilyIdReglasRouteImport } from './routes/_app/familias/$familyId/reglas'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -107,6 +108,12 @@ const AppFamiliasFamilyIdRegistrosRoute =
     path: '/registros',
     getParentRoute: () => AppFamiliasFamilyIdRouteRoute,
   } as any)
+const AppFamiliasFamilyIdReglasRoute =
+  AppFamiliasFamilyIdReglasRouteImport.update({
+    id: '/reglas',
+    path: '/reglas',
+    getParentRoute: () => AppFamiliasFamilyIdRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -122,6 +129,7 @@ export interface FileRoutesByFullPath {
   '/familias/$familyId/penitencias': typeof AppFamiliasFamilyIdPenitenciasRoute
   '/familias/$familyId/puntos': typeof AppFamiliasFamilyIdPuntosRoute
   '/familias/$familyId/registros': typeof AppFamiliasFamilyIdRegistrosRoute
+  '/familias/$familyId/reglas': typeof AppFamiliasFamilyIdReglasRoute
   '/familias/$familyId/': typeof AppFamiliasFamilyIdIndexRoute
 }
 export interface FileRoutesByTo {
@@ -137,6 +145,7 @@ export interface FileRoutesByTo {
   '/familias/$familyId/penitencias': typeof AppFamiliasFamilyIdPenitenciasRoute
   '/familias/$familyId/puntos': typeof AppFamiliasFamilyIdPuntosRoute
   '/familias/$familyId/registros': typeof AppFamiliasFamilyIdRegistrosRoute
+  '/familias/$familyId/reglas': typeof AppFamiliasFamilyIdReglasRoute
   '/familias/$familyId': typeof AppFamiliasFamilyIdIndexRoute
 }
 export interface FileRoutesById {
@@ -155,6 +164,7 @@ export interface FileRoutesById {
   '/_app/familias/$familyId/penitencias': typeof AppFamiliasFamilyIdPenitenciasRoute
   '/_app/familias/$familyId/puntos': typeof AppFamiliasFamilyIdPuntosRoute
   '/_app/familias/$familyId/registros': typeof AppFamiliasFamilyIdRegistrosRoute
+  '/_app/familias/$familyId/reglas': typeof AppFamiliasFamilyIdReglasRoute
   '/_app/familias/$familyId/': typeof AppFamiliasFamilyIdIndexRoute
 }
 export interface FileRouteTypes {
@@ -173,6 +183,7 @@ export interface FileRouteTypes {
     | '/familias/$familyId/penitencias'
     | '/familias/$familyId/puntos'
     | '/familias/$familyId/registros'
+    | '/familias/$familyId/reglas'
     | '/familias/$familyId/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -188,6 +199,7 @@ export interface FileRouteTypes {
     | '/familias/$familyId/penitencias'
     | '/familias/$familyId/puntos'
     | '/familias/$familyId/registros'
+    | '/familias/$familyId/reglas'
     | '/familias/$familyId'
   id:
     | '__root__'
@@ -205,6 +217,7 @@ export interface FileRouteTypes {
     | '/_app/familias/$familyId/penitencias'
     | '/_app/familias/$familyId/puntos'
     | '/_app/familias/$familyId/registros'
+    | '/_app/familias/$familyId/reglas'
     | '/_app/familias/$familyId/'
   fileRoutesById: FileRoutesById
 }
@@ -323,6 +336,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppFamiliasFamilyIdRegistrosRouteImport
       parentRoute: typeof AppFamiliasFamilyIdRouteRoute
     }
+    '/_app/familias/$familyId/reglas': {
+      id: '/_app/familias/$familyId/reglas'
+      path: '/reglas'
+      fullPath: '/familias/$familyId/reglas'
+      preLoaderRoute: typeof AppFamiliasFamilyIdReglasRouteImport
+      parentRoute: typeof AppFamiliasFamilyIdRouteRoute
+    }
   }
 }
 
@@ -333,6 +353,7 @@ interface AppFamiliasFamilyIdRouteRouteChildren {
   AppFamiliasFamilyIdPenitenciasRoute: typeof AppFamiliasFamilyIdPenitenciasRoute
   AppFamiliasFamilyIdPuntosRoute: typeof AppFamiliasFamilyIdPuntosRoute
   AppFamiliasFamilyIdRegistrosRoute: typeof AppFamiliasFamilyIdRegistrosRoute
+  AppFamiliasFamilyIdReglasRoute: typeof AppFamiliasFamilyIdReglasRoute
   AppFamiliasFamilyIdIndexRoute: typeof AppFamiliasFamilyIdIndexRoute
 }
 
@@ -344,6 +365,7 @@ const AppFamiliasFamilyIdRouteRouteChildren: AppFamiliasFamilyIdRouteRouteChildr
     AppFamiliasFamilyIdPenitenciasRoute: AppFamiliasFamilyIdPenitenciasRoute,
     AppFamiliasFamilyIdPuntosRoute: AppFamiliasFamilyIdPuntosRoute,
     AppFamiliasFamilyIdRegistrosRoute: AppFamiliasFamilyIdRegistrosRoute,
+    AppFamiliasFamilyIdReglasRoute: AppFamiliasFamilyIdReglasRoute,
     AppFamiliasFamilyIdIndexRoute: AppFamiliasFamilyIdIndexRoute,
   }
 
