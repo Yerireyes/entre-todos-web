@@ -1,5 +1,6 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { Link, createFileRoute, notFound } from '@tanstack/react-router';
+import { CategoryManager } from '../../../../components/catalog-categories';
 import { NewTaskForm, TaskRow } from '../../../../components/catalog-tasks';
 import { familyCatalogQuery, familyQuery } from '../../../../lib/api/queries';
 import { groupTasks } from '../../../../lib/catalog/catalog';
@@ -95,6 +96,8 @@ function CatalogPage() {
           </ul>
         </section>
       ) : null}
+
+      {catalog.canManage ? <CategoryManager familyId={familyId} catalog={catalog} /> : null}
     </div>
   );
 }
