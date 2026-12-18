@@ -26,6 +26,7 @@ const family: Family = {
   periodType: 'weekly',
   targetPoints: null,
   settings: { childLogsRequireApproval: true, adultsCanManageCatalog: false },
+  pendingChange: null,
   createdAt: '2026-12-15T19:40:00.000Z',
   members: [
     {

@@ -44,6 +44,7 @@ function family(members: FamilyMember[]): Family {
     periodType: 'weekly',
     targetPoints: 60,
     settings: { childLogsRequireApproval: true, adultsCanManageCatalog: false },
+    pendingChange: null,
     createdAt: '2026-12-01T00:00:00.000Z',
     members,
   };
