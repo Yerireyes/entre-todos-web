@@ -13,4 +13,6 @@ export const Route = createFileRoute('/_app')({
     return { user };
   },
   component: Outlet,
+  // Mientras se recupera la sesión (que puede tardar si la API despierta) se ve el layout con su aviso.
+  pendingComponent: () => <p className="py-20 text-center text-ink/60">Cargando…</p>,
 });

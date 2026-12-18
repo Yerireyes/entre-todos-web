@@ -23,10 +23,29 @@ function RootLayout() {
         </Link>
         <AccountNav />
       </header>
+      <WakingNotice />
       <main className="flex-1 pb-16">
         <Outlet />
       </main>
     </div>
+  );
+}
+
+/** Mientras la API despierta (o vuelve la red), la sesión reintenta sola: se avisa para que no parezca colgada. */
+function WakingNotice() {
+  const { waking } = useSession();
+  if (!waking) return null;
+  return (
+    <p
+      role="status"
+      className="mb-4 flex items-center gap-3 rounded-2xl bg-sun/25 px-4 py-3 text-sm font-semibold text-ink"
+    >
+      <span
+        aria-hidden="true"
+        className="size-4 shrink-0 animate-spin rounded-full border-2 border-ink/25 border-t-ink"
+      />
+      Conectando con el servidor… Si estaba dormido, tarda unos segundos en despertar.
+    </p>
   );
 }
 
