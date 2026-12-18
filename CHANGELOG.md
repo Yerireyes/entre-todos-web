@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.1](https://github.com/Yerireyes/entre-todos-web/compare/v0.10.0...v0.10.1) (2026-12-18)
+
+
+### Correcciones
+
+* **auth:** la sesión aguanta a la api dormida [FRT-AUT-0021] ([#31](https://github.com/Yerireyes/entre-todos-web/issues/31)) ([70971bb](https://github.com/Yerireyes/entre-todos-web/commit/70971bb022f23943eaa0b01ea098a36681758b51))
+
 ## [0.10.0](https://github.com/Yerireyes/entre-todos-web/compare/v0.9.1...v0.10.0) (2026-12-17)
 
 
