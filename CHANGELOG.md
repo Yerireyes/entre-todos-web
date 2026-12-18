@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.11.0](https://github.com/Yerireyes/entre-todos-web/compare/v0.10.1...v0.11.0) (2026-12-18)
+
+
+### Nuevas funcionalidades
+
+* **auth:** entrar con google [FRT-AUT-0024] ([#37](https://github.com/Yerireyes/entre-todos-web/issues/37)) ([7485b60](https://github.com/Yerireyes/entre-todos-web/commit/7485b60b14b193c99f89f2f23b78fd69c1d682a3))
+* **catalog:** gestionar las categorías del catálogo [FRT-CAT-0023] ([#36](https://github.com/Yerireyes/entre-todos-web/issues/36)) ([cd46aef](https://github.com/Yerireyes/entre-todos-web/commit/cd46aef9da70c8e772266d954bfaa7c3ec9f32d6))
+* **families:** ajustes de la familia [FRT-FAM-0019] ([#33](https://github.com/Yerireyes/entre-todos-web/issues/33)) ([baf94eb](https://github.com/Yerireyes/entre-todos-web/commit/baf94ebb61a64b6cbad9e34c101444d5884606a8))
+* **periods:** catálogo de penitencias y reglas [FRT-PER-0022] ([#35](https://github.com/Yerireyes/entre-todos-web/issues/35)) ([dc671aa](https://github.com/Yerireyes/entre-todos-web/commit/dc671aa5531c5b49d1ecac3da12b2db43efe16c0))
+
 ## [0.10.1](https://github.com/Yerireyes/entre-todos-web/compare/v0.10.0...v0.10.1) (2026-12-18)
 
 
