@@ -195,6 +195,14 @@ export function createSession(client: Client<paths>, options: SessionOptions = {
       return finish(data, error, response);
     },
 
+    /** Entra (o crea la cuenta) con el ID token de Google Identity Services. */
+    async loginWithGoogle(idToken: string): Promise<AuthResult> {
+      const { data, error, response } = await client.POST('/api/v1/auth/google', {
+        body: { idToken },
+      });
+      return finish(data, error, response);
+    },
+
     async logout(): Promise<void> {
       try {
         await client.POST('/api/v1/auth/logout');

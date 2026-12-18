@@ -221,6 +221,35 @@ describe('sesión del navegador', () => {
     expect(second.ok === false && second.error.retryAfterSeconds).toBe(60);
   });
 
+  it('entrar con Google: envía el ID token y abre la sesión como el login', async () => {
+    const { api, channel, session } = setup();
+    api.on(
+      'POST',
+      '/api/v1/auth/google',
+      () => authOk('token-1'),
+      () =>
+        json(401, {
+          statusCode: 401,
+          code: 'invalid_google_token',
+          message: 'No se pudo comprobar tu cuenta de Google',
+        }),
+    );
+
+    expect(await session.loginWithGoogle('id-token-de-google')).toEqual({ ok: true, user });
+    expect(await api.calls[0]?.json()).toEqual({ idToken: 'id-token-de-google' });
+    expect(session.getSnapshot().status).toBe('authenticated');
+    expect(channel.sent).toEqual(['login']);
+
+    expect(await session.loginWithGoogle('vencido')).toEqual({
+      ok: false,
+      error: {
+        message: 'No se pudo comprobar tu cuenta de Google',
+        fieldErrors: {},
+        code: 'invalid_google_token',
+      },
+    });
+  });
+
   it('logout cierra la sesión aquí y en las demás pestañas', async () => {
     const { api, channel, session } = setup();
     api.on('POST', REFRESH, () => authOk('token-1'));

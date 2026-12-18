@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import { Link, createFileRoute, redirect, useNavigate } from '@tanstack/react-router';
 import type { FormEvent } from 'react';
 import { FormCard, FormAlert, SubmitButton, TextField } from '../components/form';
+import { GoogleSignIn } from '../components/google-sign-in';
 import { safeRedirect } from '../lib/auth/redirect';
 import { readRegisterForm } from '../lib/auth/register-form';
 import { formatWait, useRetryWait, visibleFailure } from '../lib/auth/retry-wait';
@@ -35,11 +36,12 @@ function RegisterPage() {
   const register = useMutation({
     mutationFn: (input: RegisterInput) => session.register(input),
     onSuccess: async (result) => {
-      if (result.ok) await navigate({ href: safeRedirect(search.redirect) });
+      if (result.ok) await goBack();
       else if (result.error.retryAfterSeconds) wait.block(result.error.retryAfterSeconds);
     },
   });
   const failure = visibleFailure(register.data, wait.remaining);
+  const goBack = () => navigate({ href: safeRedirect(search.redirect) });
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -53,6 +55,7 @@ function RegisterPage() {
       title="Crea tu cuenta"
       subtitle="Después podrás crear tu familia o unirte a una con una invitación."
     >
+      <GoogleSignIn session={session} context="signup" onSignedIn={goBack} />
       <form className="mt-6 space-y-4" onSubmit={submit} noValidate>
         {failure ? <FormAlert>{failure.message}</FormAlert> : null}
         {register.isError ? (

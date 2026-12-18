@@ -2,6 +2,8 @@ import { useMutation } from '@tanstack/react-query';
 import { Link, createFileRoute, redirect, useNavigate } from '@tanstack/react-router';
 import type { FormEvent } from 'react';
 import { FormCard, FormAlert, SubmitButton, TextField } from '../components/form';
+import { GoogleSignIn } from '../components/google-sign-in';
+import { GOOGLE_CLIENT_ID } from '../lib/auth/google';
 import { safeRedirect } from '../lib/auth/redirect';
 import { formatWait, useRetryWait, visibleFailure } from '../lib/auth/retry-wait';
 import type { LoginInput } from '../lib/auth/session';
@@ -31,11 +33,18 @@ function LoginPage() {
   const login = useMutation({
     mutationFn: (input: LoginInput) => session.login(input),
     onSuccess: async (result) => {
-      if (result.ok) await navigate({ href: safeRedirect(search.redirect) });
+      if (result.ok) await goBack();
       else if (result.error.retryAfterSeconds) wait.block(result.error.retryAfterSeconds);
     },
   });
   const failure = visibleFailure(login.data, wait.remaining);
+  // Una cuenta creada con Google no tiene contraseña: el login con contraseña le da 401.
+  const suggestGoogle =
+    GOOGLE_CLIENT_ID !== '' &&
+    failure !== null &&
+    failure.retryAfterSeconds === undefined &&
+    Object.keys(failure.fieldErrors).length === 0;
+  const goBack = () => navigate({ href: safeRedirect(search.redirect) });
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -46,9 +55,22 @@ function LoginPage() {
   }
 
   return (
-    <FormCard title="Entrar" subtitle="Usa el correo y la contraseña de tu cuenta.">
+    <FormCard
+      title="Entrar"
+      subtitle={
+        GOOGLE_CLIENT_ID
+          ? 'Con tu cuenta de Google o con el correo y la contraseña de tu cuenta.'
+          : 'Usa el correo y la contraseña de tu cuenta.'
+      }
+    >
+      <GoogleSignIn session={session} context="signin" onSignedIn={goBack} />
       <form className="mt-6 space-y-4" onSubmit={submit} noValidate>
-        {failure ? <FormAlert>{failure.message}</FormAlert> : null}
+        {failure ? (
+          <FormAlert>
+            {failure.message}
+            {suggestGoogle ? ' ¿Creaste la cuenta con Google? Entonces entra con su botón.' : null}
+          </FormAlert>
+        ) : null}
         {login.isError ? (
           <FormAlert>No hay conexión con el servidor. Inténtalo de nuevo.</FormAlert>
         ) : null}
