@@ -1,5 +1,5 @@
 import type { Client } from 'openapi-fetch';
-import { toFormFailure, type FormFailure } from '../api/errors';
+import { ApiResponseError, toFormFailure, type FormFailure } from '../api/errors';
 import type { components, paths } from '../api/schema';
 import type { CatalogCategory, CatalogTask } from '../catalog/catalog';
 import type { Family, FamilyMember } from '../families/families';
@@ -26,7 +26,7 @@ export async function getCurrentPeriod(
   });
   if (data) return data;
   if (response.status === 404 || response.status === 400) return null;
-  throw new Error(`API respondió ${response.status}`);
+  throw new ApiResponseError(response.status);
 }
 
 /**

@@ -8,6 +8,7 @@ import { getCurrentPeriod } from '../periods/periods';
 import { listPointAdjustments, type PointAdjustmentFilters } from '../periods/point-adjustments';
 import { listTaskLogs, type TaskLogFilters } from '../periods/task-logs';
 import { api, type HealthResponse } from './client';
+import { ApiResponseError } from './errors';
 
 export const healthQuery = queryOptions({
   queryKey: ['health'],
@@ -16,7 +17,7 @@ export const healthQuery = queryOptions({
     if (data) return data;
     // Con 503 la API devuelve el mismo cuerpo, indicando qué dependencia falla.
     if (response.status === 503 && error) return error as unknown as HealthResponse;
-    throw new Error(`API respondió ${response.status}`);
+    throw new ApiResponseError(response.status);
   },
   refetchInterval: 30_000,
 });
@@ -25,7 +26,7 @@ export const defaultCatalogQuery = queryOptions({
   queryKey: ['catalog', 'default'],
   queryFn: async () => {
     const { data, response } = await api.GET('/api/v1/catalog/default');
-    if (!data) throw new Error(`API respondió ${response.status}`);
+    if (!data) throw new ApiResponseError(response.status);
     return data;
   },
   staleTime: 60 * 60 * 1000,

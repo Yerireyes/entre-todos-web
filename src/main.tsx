@@ -3,12 +3,14 @@ import { RouterProvider, createRouter } from '@tanstack/react-router';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { session } from './lib/api/client';
+import { shouldRetryQuery } from './lib/api/errors';
 import { routeTree } from './routeTree.gen';
 import './index.css';
 
 const queryClient = new QueryClient({
   defaultOptions: {
-    queries: { staleTime: 30_000, retry: 1 },
+    // Solo se reintenta lo pasajero (5xx o sin red), p. ej. mientras la API despierta.
+    queries: { staleTime: 30_000, retry: shouldRetryQuery },
   },
 });
 

@@ -11,12 +11,27 @@ import { createSession } from './session';
 
 const REFRESH = '/api/v1/auth/refresh';
 
+const offline = () => Promise.reject(new TypeError('Failed to fetch'));
+const unavailable = () => json(503, { statusCode: 503, message: 'Servicio no disponible' });
+
 function setup() {
   const api = createFakeApi();
   const channel = createFakeChannel();
   let clock = 1_000_000;
-  const session = createSession(api.client, { channel, now: () => clock, retryDelayMs: 0 });
-  return { api, channel, session, advance: (ms: number) => (clock += ms) };
+  const waits: number[] = [];
+  const advance = (ms: number) => (clock += ms);
+  const session = createSession(api.client, {
+    channel,
+    now: () => clock,
+    retryDelayMs: 0,
+    wakeTimeoutMs: 90_000,
+    // Las esperas no son reales: solo adelantan el reloj.
+    sleep: async (ms) => {
+      waits.push(ms);
+      advance(ms);
+    },
+  });
+  return { api, channel, session, advance, waits };
 }
 
 describe('sesión del navegador', () => {
@@ -25,7 +40,7 @@ describe('sesión del navegador', () => {
     api.on('POST', REFRESH, () => authOk('token-1'));
 
     expect(session.getSnapshot().status).toBe('loading');
-    expect(await session.ready()).toEqual({ status: 'authenticated', user });
+    expect(await session.ready()).toEqual({ status: 'authenticated', user, waking: false });
     expect(await session.getAccessToken()).toBe('token-1');
   });
 
@@ -77,21 +92,69 @@ describe('sesión del navegador', () => {
     expect(api.count('POST', REFRESH)).toBe(2);
   });
 
-  it('sin red al arrancar entra como visitante; sin red después, no cierra la sesión', async () => {
-    const offline = setup();
-    offline.api.on('POST', REFRESH, () => Promise.reject(new TypeError('Failed to fetch')));
-    expect((await offline.session.ready()).status).toBe('anonymous');
+  it('si la API está despertando (503) al arrancar, sigue cargando y reintenta', async () => {
+    const { api, session, waits } = setup();
+    const seen: boolean[] = [];
+    session.subscribe(() => seen.push(session.getSnapshot().waking));
+    api.on('POST', REFRESH, unavailable, unavailable, offline, () => authOk('token-1'));
 
-    const later = setup();
-    later.api.on(
+    const ready = session.ready();
+    expect(session.getSnapshot().status).toBe('loading');
+
+    expect(await ready).toEqual({ status: 'authenticated', user, waking: false });
+    expect(api.count('POST', REFRESH)).toBe(4);
+    expect(waits).toEqual([1_000, 2_000, 4_000]);
+    expect(seen).toContain(true);
+  });
+
+  it('un 503 a mitad de sesión no la cierra', async () => {
+    const { api, session, advance } = setup();
+    api.on(
+      'POST',
+      REFRESH,
+      () => authOk('token-1', 900),
+      unavailable,
+      () => json(502, {}),
+      () => authOk('token-2', 900),
+    );
+    await session.ready();
+    advance(900_000);
+
+    expect(await session.getAccessToken()).toBe('token-2');
+    expect(session.getSnapshot()).toEqual({ status: 'authenticated', user, waking: false });
+  });
+
+  it('un 401 cierra la sesión sin reintentar', async () => {
+    const { api, session, waits } = setup();
+    api.on(
       'POST',
       REFRESH,
       () => authOk('token-1'),
-      () => Promise.reject(new TypeError('Failed to fetch')),
+      () => json(401, { statusCode: 401, message: 'Tu sesión expiró' }),
     );
+    await session.ready();
+
+    expect(await session.refresh()).toBe(false);
+    expect(session.getSnapshot().status).toBe('anonymous');
+    expect(waits).toEqual([]);
+  });
+
+  it('pasado el plazo sin respuesta, entra como visitante solo si estaba arrancando', async () => {
+    const starting = setup();
+    starting.api.on('POST', REFRESH, offline);
+    expect(await starting.session.ready()).toEqual({
+      status: 'anonymous',
+      user: null,
+      waking: false,
+    });
+    expect(starting.waits.reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(90_000);
+    expect(starting.waits.length).toBeGreaterThan(10);
+
+    const later = setup();
+    later.api.on('POST', REFRESH, () => authOk('token-1'), unavailable);
     await later.session.ready();
     expect(await later.session.refresh()).toBe(false);
-    expect(later.session.getSnapshot().status).toBe('authenticated');
+    expect(later.session.getSnapshot()).toEqual({ status: 'authenticated', user, waking: false });
   });
 
   it('login correcto: guarda la sesión y avisa a las demás pestañas', async () => {

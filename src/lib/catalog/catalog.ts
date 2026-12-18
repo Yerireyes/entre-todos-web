@@ -1,5 +1,5 @@
 import type { Client } from 'openapi-fetch';
-import { toFormFailure, type FormFailure } from '../api/errors';
+import { ApiResponseError, toFormFailure, type FormFailure } from '../api/errors';
 import type { components, paths } from '../api/schema';
 
 type Schemas = components['schemas'];
@@ -32,7 +32,7 @@ export async function getFamilyCatalog(
   });
   if (data) return data;
   if (response.status === 404 || response.status === 400) return null;
-  throw new Error(`API respondió ${response.status}`);
+  throw new ApiResponseError(response.status);
 }
 
 /** Crea una tarea propia de la familia. Solo para quien gestiona el catálogo (`canManage`). */

@@ -1,5 +1,5 @@
 import type { Client } from 'openapi-fetch';
-import { toFormFailure, type FormFailure } from '../api/errors';
+import { ApiResponseError, toFormFailure, type FormFailure } from '../api/errors';
 import type { components, paths } from '../api/schema';
 
 type Schemas = components['schemas'];
@@ -22,7 +22,7 @@ type ApiClient = Client<paths>;
 /** Familias en las que el usuario es miembro activo (vacía si aún no tiene ninguna). */
 export async function listMyFamilies(client: ApiClient): Promise<FamilySummary[]> {
   const { data, response } = await client.GET('/api/v1/families/mine');
-  if (!data) throw new Error(`API respondió ${response.status}`);
+  if (!data) throw new ApiResponseError(response.status);
   return data;
 }
 
@@ -36,7 +36,7 @@ export async function getFamily(client: ApiClient, familyId: string): Promise<Fa
   });
   if (data) return data;
   if (response.status === 404 || response.status === 400) return null;
-  throw new Error(`API respondió ${response.status}`);
+  throw new ApiResponseError(response.status);
 }
 
 /** Crea la familia; quien la crea queda como su primer miembro, con rol admin. */

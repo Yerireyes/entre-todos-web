@@ -15,6 +15,30 @@ export interface FormFailure {
   retryAfterSeconds?: number;
 }
 
+/** Respuesta fallida de la API en una consulta; guarda el código para decidir si reintentar. */
+export class ApiResponseError extends Error {
+  readonly status: number;
+
+  constructor(status: number) {
+    super(`API respondió ${status}`);
+    this.status = status;
+    this.name = 'ApiResponseError';
+  }
+}
+
+/** Reintentos de una consulta mientras la API despierta: unos 30 s con la espera por defecto. */
+const QUERY_RETRIES = 5;
+
+/**
+ * `retry` de TanStack Query: reintenta solo cuando el fallo puede ser pasajero (5xx o sin red).
+ * Un 4xx no cambia al repetirlo.
+ */
+export function shouldRetryQuery(failureCount: number, error: unknown): boolean {
+  if (failureCount >= QUERY_RETRIES) return false;
+  if (error instanceof ApiResponseError) return error.status >= 500;
+  return error instanceof TypeError;
+}
+
 /** Convierte el cuerpo `ApiError` de una respuesta fallida en mensajes para el formulario. */
 export function toFormFailure(error: unknown, status: number): FormFailure {
   const body = (error ?? {}) as Partial<ApiError>;

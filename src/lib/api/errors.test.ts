@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseRetryAfter, toFormFailure } from './errors';
+import { ApiResponseError, parseRetryAfter, shouldRetryQuery, toFormFailure } from './errors';
 
 describe('errores de la API', () => {
   it('convierte el cuerpo en mensaje, errores por campo y código', () => {
@@ -31,5 +31,15 @@ describe('errores de la API', () => {
     expect(parseRetryAfter(null, 0)).toBeUndefined();
     expect(parseRetryAfter('', 0)).toBeUndefined();
     expect(parseRetryAfter('pronto', 0)).toBeUndefined();
+  });
+
+  it('las consultas solo se reintentan si el fallo es pasajero (5xx o sin red)', () => {
+    expect(shouldRetryQuery(0, new ApiResponseError(503))).toBe(true);
+    expect(shouldRetryQuery(4, new ApiResponseError(502))).toBe(true);
+    expect(shouldRetryQuery(5, new ApiResponseError(503))).toBe(false);
+    expect(shouldRetryQuery(0, new TypeError('Failed to fetch'))).toBe(true);
+    expect(shouldRetryQuery(0, new ApiResponseError(404))).toBe(false);
+    expect(shouldRetryQuery(0, new ApiResponseError(401))).toBe(false);
+    expect(shouldRetryQuery(0, new Error('otra cosa'))).toBe(false);
   });
 });
