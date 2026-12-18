@@ -107,6 +107,9 @@ export const buttonPrimary =
 /** Botón secundario, sin fondo (Cancelar, Editar…). */
 export const buttonSecondary =
   'rounded-xl px-4 py-2 text-sm font-bold text-ink/70 transition hover:bg-ink/5 disabled:opacity-60';
+/** Botón de acción de una fila de una lista: más pequeño que los de un formulario. */
+export const buttonSmall =
+  'rounded-lg px-2.5 py-1 text-xs font-bold text-ink/70 transition hover:bg-ink/5 disabled:opacity-60';
 
 export function FormAlert({ children }: { children: ReactNode }) {
   return (

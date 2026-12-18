@@ -53,6 +53,13 @@ function PenaltiesPage() {
           Las que tocaron al cerrar cada periodo a quien no llegó a su meta. Un adulto las da por
           cumplidas; solo quien administra la familia puede perdonarlas.
         </p>
+        <Link
+          to="/familias/$familyId/reglas"
+          params={{ familyId }}
+          className="mt-6 inline-block rounded-full bg-white/15 px-4 py-2 text-sm font-bold text-white transition hover:bg-white/25"
+        >
+          Penitencias y reglas →
+        </Link>
       </section>
 
       <div className="grid gap-3 rounded-2xl bg-white p-4 shadow-sm sm:grid-cols-2">
